@@ -1,0 +1,1569 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab3D - Chemical Reaction Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #07111f;
+    color: #eaf5ff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 16px 22px;
+    background: #0d1b2c;
+    border-bottom: 1px solid #29415b;
+    display: flex;
+    justify-content: space-between;
+}
+
+header h2 {
+    margin: 0;
+    color: #59dce9;
+    letter-spacing: 2px;
+}
+
+header small {
+    color: #9eb3c9;
+}
+
+main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 15px;
+    padding: 15px;
+}
+
+.stage {
+    position: relative;
+    height: 680px;
+    min-width: 0;
+    background: #091827;
+    border: 1px solid #29415b;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+#scene {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.hud {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    pointer-events: none;
+}
+
+.hud h3 {
+    margin: 0 0 5px;
+    font-size: 20px;
+}
+
+.hud small {
+    color: #a7bbce;
+}
+
+.tag {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 7px 12px;
+    background: #14364b;
+    border: 1px solid #40c9db;
+    border-radius: 20px;
+    color: #83eaf2;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.phase-panel {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 300px;
+    max-width: 48%;
+    background: #07111fee;
+    padding: 12px;
+    border: 1px solid #35516a;
+    border-radius: 10px;
+    pointer-events: none;
+}
+
+.phase-list {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.phase {
+    font-size: 10px;
+    color: #71869c;
+    font-weight: bold;
+}
+
+.phase.active {
+    color: #65e5ee;
+}
+
+.progress {
+    height: 9px;
+    background: #263d53;
+    border-radius: 20px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #24a8bd, #9ffaff);
+    transition: width .15s;
+}
+
+#phaseText {
+    font-size: 11px;
+    color: #bcd2e5;
+    margin-top: 8px;
+}
+
+.legend {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: #07111fee;
+    border: 1px solid #35516a;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 2;
+}
+
+.legend b {
+    color: #7be5ef;
+}
+
+.dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.rock-dot { background: #c2bba8; }
+.gas-dot { background: #b8f8ff; }
+.liquid-dot { background: #329fce; }
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel {
+    background: #0e1d2e;
+    border: 1px solid #29415b;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.panel h3 {
+    margin: 0 0 15px;
+    font-size: 16px;
+}
+
+.control {
+    margin-bottom: 15px;
+}
+
+.control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.value {
+    color: #62e0eb;
+    font-weight: bold;
+}
+
+input[type=range] {
+    width: 100%;
+    accent-color: #45d0df;
+    margin-top: 10px;
+}
+
+select {
+    width: 100%;
+    padding: 9px;
+    background: #091827;
+    color: white;
+    border: 1px solid #35516a;
+    border-radius: 7px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+button {
+    padding: 11px 5px;
+    background: #19334b;
+    color: white;
+    border: 1px solid #3a607e;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #24516b;
+}
+
+button.primary {
+    background: #087e91;
+    border-color: #40d3e1;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.metric {
+    background: #14283c;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.metric small {
+    color: #9db3c9;
+    font-size: 11px;
+}
+
+.metric strong {
+    display: block;
+    font-size: 19px;
+    margin-top: 5px;
+    color: #73e4ee;
+}
+
+.status {
+    margin-top: 12px;
+    padding: 10px;
+    background: #153044;
+    border-radius: 8px;
+    color: #78e5ed;
+    font-size: 12px;
+}
+
+#chart {
+    width: 100%;
+    height: 135px;
+    margin-top: 12px;
+}
+
+.equation {
+    color: #b7ccdf;
+    font-size: 12px;
+    line-height: 1.8;
+    border-top: 1px solid #29415b;
+    padding-top: 12px;
+    margin-top: 14px;
+}
+
+footer {
+    text-align: center;
+    color: #71869c;
+    padding: 12px;
+    font-size: 11px;
+}
+
+@media(max-width: 950px) {
+    main {
+        grid-template-columns: 1fr;
+    }
+
+    .stage {
+        height: 520px;
+    }
+}
+
+@media(max-width: 550px) {
+    .stage {
+        height: 430px;
+    }
+
+    .phase-panel {
+        top: 95px;
+        left: 12px;
+        right: auto;
+        max-width: 90%;
+        width: 280px;
+    }
+
+    .legend {
+        font-size: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h2>LAB3D</h2>
+        <small>CHEMICAL REACTION SIMULATOR</small>
+    </div>
+    <small>3D LABORATORY v2.0</small>
+</header>
+
+<main>
+
+<section class="stage">
+
+    <canvas id="scene"></canvas>
+
+    <div class="hud">
+        <h3>CaCO₃ + 2HCl</h3>
+        <small>Calcium carbonate reaction</small>
+        <br>
+        <span class="tag" id="stateTag">TRƯỚC PHẢN ỨNG</span>
+    </div>
+
+    <div class="phase-panel">
+
+        <div class="phase-list">
+            <span class="phase active" id="before">1. TRƯỚC</span>
+            <span class="phase" id="during">2. ĐANG PHẢN ỨNG</span>
+            <span class="phase" id="after">3. SAU</span>
+        </div>
+
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+
+        <div id="phaseText">
+            Đá vôi nguyên vẹn - chưa có CO₂
+        </div>
+
+    </div>
+
+    <div class="legend">
+        <b>CHÚ THÍCH</b><br>
+        <span class="dot rock-dot"></span> CaCO₃ - Đá vôi<br>
+        <span class="dot gas-dot"></span> CO₂ - Bọt khí<br>
+        <span class="dot liquid-dot"></span> HCl - Dung dịch
+    </div>
+
+</section>
+
+<aside class="side">
+
+    <section class="panel">
+
+        <h3>Thiết lập thí nghiệm</h3>
+
+        <div class="control">
+            <label>
+                Khối lượng CaCO₃
+                <span class="value" id="massValue">20 g</span>
+            </label>
+            <input id="mass" type="range"
+                min="5" max="50" value="20">
+        </div>
+
+        <div class="control">
+            <label>
+                Nồng độ HCl
+                <span class="value" id="concValue">2.0 M</span>
+            </label>
+            <input id="conc" type="range"
+                min="0.1" max="5" step="0.1" value="2">
+        </div>
+
+        <div class="control">
+            <label>
+                Thể tích HCl
+                <span class="value" id="volValue">250 ml</span>
+            </label>
+            <input id="vol" type="range"
+                min="100" max="500" step="10" value="250">
+        </div>
+
+        <div class="control">
+            <label>
+                Nhiệt độ
+                <span class="value" id="tempValue">25 °C</span>
+            </label>
+            <input id="temp" type="range"
+                min="10" max="80" value="25">
+        </div>
+
+        <div class="control">
+            <label>Hình dạng đá vôi</label>
+            <select id="rockType">
+                <option value="1">Viên đá lớn</option>
+                <option value="3">Sỏi nhỏ</option>
+                <option value="8">Bột đá</option>
+            </select>
+        </div>
+
+        <div class="buttons">
+            <button class="primary" id="start">▶ Chạy</button>
+            <button id="pause">Ⅱ Dừng</button>
+            <button id="reset">↺ Reset</button>
+        </div>
+
+        <div class="equation">
+            <b>Phương trình hóa học:</b><br>
+            CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>Kết quả mô phỏng</h3>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <small>CaCO₃ còn lại</small>
+                <strong id="remaining">20.00 g</strong>
+            </div>
+
+            <div class="metric">
+                <small>HCl còn lại</small>
+                <strong id="acid">0.50 mol</strong>
+            </div>
+
+            <div class="metric">
+                <small>CO₂ tạo thành</small>
+                <strong id="gas">0 ml</strong>
+            </div>
+
+            <div class="metric">
+                <small>Thời gian</small>
+                <strong id="time">0.0 s</strong>
+            </div>
+
+        </div>
+
+        <div class="status" id="status">
+            Sẵn sàng bắt đầu thí nghiệm
+        </div>
+
+        <h3 style="margin-top:18px">
+            Đồ thị thể tích CO₂
+        </h3>
+
+        <canvas id="chart" width="600" height="180"></canvas>
+
+    </section>
+
+</aside>
+</main>
+
+<footer>
+    LAB3D - Interactive Chemistry Simulation
+    | Mô hình động học mang tính minh họa giáo dục
+</footer>
+
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import { OrbitControls } from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+ 
+
+// Lấy các phần tử HTML bằng ID một cách tường minh
+const $ = id => document.getElementById(id);
+
+const canvas = $("scene");
+
+const mass = $("mass");
+const conc = $("conc");
+const vol = $("vol");
+const temp = $("temp");
+const rockType = $("rockType");
+
+const massValue = $("massValue");
+const concValue = $("concValue");
+const volValue = $("volValue");
+const tempValue = $("tempValue");
+
+const remaining = $("remaining");
+const acid = $("acid");
+const gas = $("gas");
+const time = $("time");
+
+const phaseText = $("phaseText");
+const status = $("status");
+const stateTag = $("stateTag");
+
+const progressBar = $("progressBar");
+
+const before = $("before");
+const during = $("during");
+const after = $("after");
+
+const start = $("start");
+const pause = $("pause");
+const reset = $("reset");
+
+
+// =====================================
+// 1. KHỞI TẠO SCENE 3D
+// =====================================
+
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color("#091827");
+
+scene.fog = new THREE.Fog("#091827", 12, 25);
+
+const camera = new THREE.PerspectiveCamera(
+    45,
+    1,
+    0.1,
+    100
+);
+
+camera.position.set(5, 4.5, 7);
+
+const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true
+});
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure = 1.25;
+
+const controls = new OrbitControls(camera, canvas);
+
+controls.enableDamping = true;
+
+controls.target.set(0, 1.5, 0);
+
+controls.minDistance = 4;
+
+controls.maxDistance = 13;
+
+
+// =====================================
+// 2. ÁNH SÁNG
+// =====================================
+
+scene.add(
+    new THREE.HemisphereLight(
+        0xd7f3ff,
+        0x243447,
+        2.2
+    )
+);
+
+const light = new THREE.DirectionalLight(
+    0xffffff,
+    4
+);
+
+light.position.set(4, 8, 5);
+
+light.castShadow = true;
+
+scene.add(light);
+
+const blueLight = new THREE.PointLight(
+    0x42d9ff,
+    25,
+    15
+);
+
+blueLight.position.set(-3, 4, 2);
+
+scene.add(blueLight);
+
+
+// =====================================
+// 3. BÀN THÍ NGHIỆM
+// =====================================
+
+const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(100, 100),
+    new THREE.MeshStandardMaterial({
+        color: 0x142638,
+        roughness: 0.8
+    })
+);
+
+floor.rotation.x = -Math.PI / 2;
+
+floor.position.y = -0.2;
+
+floor.receiveShadow = true;
+
+scene.add(floor);
+
+const table = new THREE.Mesh(
+    new THREE.BoxGeometry(8, 0.2, 6),
+    new THREE.MeshStandardMaterial({
+        color: 0x34495c,
+        metalness: 0.3,
+        roughness: 0.5
+    })
+);
+
+table.position.y = -0.3;
+
+table.castShadow = true;
+
+scene.add(table);
+
+
+// =====================================
+// 4. CỐC THỦY TINH
+// =====================================
+
+const beaker = new THREE.Group();
+
+scene.add(beaker);
+
+const glassMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x9adcf0,
+    transparent: true,
+    opacity: 0.24,
+    roughness: 0.12,
+    metalness: 0,
+    side: THREE.DoubleSide,
+    depthWrite: false
+});
+
+const glass = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+        1.2, 1.1, 2.7, 64, 1, true
+    ),
+    glassMaterial
+);
+
+glass.position.y = 1.4;
+
+beaker.add(glass);
+
+const bottomGlass = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+        1.1, 1.1, 0.08, 64
+    ),
+    glassMaterial
+);
+
+bottomGlass.position.y = 0.08;
+
+beaker.add(bottomGlass);
+
+const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(1.2, 0.045, 12, 64),
+    new THREE.MeshStandardMaterial({
+        color: 0xa5d8eb,
+        metalness: 0.3,
+        roughness: 0.2
+    })
+);
+
+rim.rotation.x = Math.PI / 2;
+
+rim.position.y = 2.77;
+
+beaker.add(rim);
+
+
+// =====================================
+// 5. DUNG DỊCH HCL
+// =====================================
+
+const liquidMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x258fbd,
+    transparent: true,
+    opacity: 0.65,
+    roughness: 0.12,
+    metalness: 0.05,
+    side: THREE.DoubleSide
+});
+
+const liquid = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+        1.13, 1.05, 1, 64
+    ),
+    liquidMaterial
+);
+
+scene.add(liquid);
+
+const liquidSurface = new THREE.Mesh(
+    new THREE.CircleGeometry(1.13, 64),
+    new THREE.MeshBasicMaterial({
+        color: 0x51c7ed,
+        transparent: true,
+        opacity: 0.6,
+        side: THREE.DoubleSide
+    })
+);
+
+liquidSurface.rotation.x = -Math.PI / 2;
+
+scene.add(liquidSurface);
+
+
+// =====================================
+// 6. ĐÁ VÔI CaCO3
+// =====================================
+
+const rockGroup = new THREE.Group();
+
+scene.add(rockGroup);
+
+const rockMaterial = new THREE.MeshStandardMaterial({
+    color: 0xb8b2a3,
+    roughness: 0.95
+});
+
+const rockDark = new THREE.MeshStandardMaterial({
+    color: 0x777d78,
+    roughness: 1
+});
+
+let rocks = [];
+
+function createRock(radius) {
+
+    const geometry = new THREE.IcosahedronGeometry(
+        radius, 2
+    );
+
+    const pos = geometry.attributes.position;
+
+    for (let i = 0; i < pos.count; i++) {
+
+        const factor = 0.82 + Math.random() * 0.36;
+
+        pos.setXYZ(
+            i,
+            pos.getX(i) * factor,
+            pos.getY(i) * factor,
+            pos.getZ(i) * factor
+        );
+
+    }
+
+    geometry.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(
+        geometry,
+        Math.random() > 0.25
+            ? rockMaterial
+            : rockDark
+    );
+
+    mesh.castShadow = true;
+
+    mesh.receiveShadow = true;
+
+    return mesh;
+}
+
+function buildRocks() {
+
+    while (rockGroup.children.length > 0) {
+
+        rockGroup.remove(rockGroup.children[0]);
+
+    }
+
+    rocks = [];
+
+    const type = Number(
+        document.getElementById("rockType").value
+    );
+
+    const count = type === 1 ? 5 : type === 3 ? 12 : 25;
+
+    const radius = type === 1 ? 0.36 :
+                   type === 3 ? 0.24 : 0.14;
+
+    for (let i = 0; i < count; i++) {
+
+        const rock = createRock(radius);
+
+        const angle = i * 2.4;
+
+        const distance = Math.sqrt(Math.random()) * 0.7;
+
+        rock.position.set(
+            Math.cos(angle) * distance,
+            0.27 + Math.random() * 0.08,
+            Math.sin(angle) * distance
+        );
+
+        rock.rotation.set(
+            Math.random() * 3,
+            Math.random() * 3,
+            Math.random() * 3
+        );
+
+        rockGroup.add(rock);
+
+        rocks.push(rock);
+
+    }
+
+}
+
+
+// =====================================
+// 7. BỌT KHÍ CO2
+// =====================================
+
+const bubbleMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xe0fbff,
+    emissive: 0x238ba0,
+    emissiveIntensity: 0.5,
+    roughness: 0.05,
+    metalness: 0,
+    transparent: true,
+    opacity: 0.95,
+    clearcoat: 1
+});
+
+const bubbleGeometry = new THREE.SphereGeometry(
+    1, 16, 12
+);
+
+let bubbles = [];
+
+function createBubble() {
+
+    if (bubbles.length > 250) return;
+
+    const visibleRocks = rocks.filter(
+        rock => rock.visible
+    );
+
+    if (visibleRocks.length === 0) return;
+
+    const rock = visibleRocks[
+        Math.floor(Math.random() * visibleRocks.length)
+    ];
+
+    const bubble = new THREE.Mesh(
+        bubbleGeometry,
+        bubbleMaterial
+    );
+
+    const size = 0.025 + Math.random() * 0.035;
+
+    bubble.scale.setScalar(size);
+
+    bubble.position.copy(rock.position);
+
+    bubble.position.x += (Math.random() - 0.5) * 0.3;
+
+    bubble.position.z += (Math.random() - 0.5) * 0.3;
+
+    bubble.position.y += 0.1;
+
+    bubble.userData = {
+        speed: 0.6 + Math.random() * 0.8,
+        age: 0,
+        phase: Math.random() * 6
+    };
+
+    scene.add(bubble);
+
+    bubbles.push(bubble);
+
+}
+
+
+// =====================================
+// 8. GỢN SÓNG KHI BỌT CHẠM MẶT NƯỚC
+// =====================================
+
+let ripples = [];
+
+function createRipple(x, z) {
+
+    const ripple = new THREE.Mesh(
+        new THREE.RingGeometry(0.04, 0.08, 32),
+        new THREE.MeshBasicMaterial({
+            color: 0xa8f6ff,
+            transparent: true,
+            opacity: 0.7,
+            side: THREE.DoubleSide
+        })
+    );
+
+    ripple.rotation.x = -Math.PI / 2;
+
+    ripple.position.set(
+        x,
+        liquidSurface.position.y + 0.02,
+        z
+    );
+
+    ripple.userData.age = 0;
+
+    scene.add(ripple);
+
+    ripples.push(ripple);
+
+}
+
+
+// =====================================
+// 9. THÔNG SỐ HÓA HỌC
+// =====================================
+
+const MOLAR_MASS = 100.086;
+
+let initialCa = 0;
+
+let remainingCa = 0;
+
+let initialH = 0;
+
+let remainingH = 0;
+
+let producedCO2 = 0;
+
+let elapsed = 0;
+
+let running = false;
+
+let finished = false;
+
+let history = [];
+
+let bubbleAccumulator = 0;
+
+
+// =====================================
+// 10. LẤY THÔNG SỐ TỪ GIAO DIỆN
+// =====================================
+
+function parameters() {
+
+    return {
+
+        mass: Number(mass.value),
+
+        concentration: Number(conc.value),
+
+        volume: Number(vol.value) / 1000,
+
+        temperature: Number(temp.value),
+
+        rockType: Number(rockType.value)
+
+    };
+
+}
+
+
+// =====================================
+// 11. KHỞI TẠO THÍ NGHIỆM
+// =====================================
+
+function resetSimulation() {
+
+    const p = parameters();
+
+    initialCa = p.mass / MOLAR_MASS;
+
+    remainingCa = initialCa;
+
+    initialH = p.concentration * p.volume;
+
+    remainingH = initialH;
+
+    producedCO2 = 0;
+
+    elapsed = 0;
+
+    running = false;
+
+    finished = false;
+
+    bubbleAccumulator = 0;
+
+    history = [[0, 0]];
+
+    // Xóa bọt khí cũ
+
+    bubbles.forEach(bubble => scene.remove(bubble));
+
+    bubbles = [];
+
+    ripples.forEach(ripple => scene.remove(ripple));
+
+    ripples = [];
+
+    // Tạo đá mới
+
+    buildRocks();
+
+    // Điều chỉnh mực dung dịch
+
+    const height = 0.6 + (p.volume - 0.1) / 0.4 * 0.8;
+
+    liquid.scale.y = height;
+
+    liquid.position.y = 0.12 + height / 2;
+
+    liquidSurface.position.y = 0.12 + height;
+
+    updateUI();
+
+    updatePhase();
+
+}
+
+
+// =====================================
+// 12. ĐỘNG HỌC PHẢN ỨNG
+// =====================================
+
+function reactionStep(dt) {
+
+    if (!running || finished) return;
+
+    const p = parameters();
+
+    const acidConcentration = remainingH / p.volume;
+
+    // Mô hình tốc độ minh họa:
+    // Tốc độ phụ thuộc diện tích bề mặt, lượng đá,
+    // nồng độ axit và nhiệt độ.
+
+    const surfaceFactor = Math.pow(
+        Math.max(remainingCa / initialCa, 0),
+        2 / 3
+    );
+
+    const temperatureFactor = Math.exp(
+        (35000 / 8.314) *
+        (1 / 298.15 - 1 / (p.temperature + 273.15))
+    );
+
+    const rate = 0.005 *
+        p.rockType *
+        surfaceFactor *
+        acidConcentration *
+        temperatureFactor;
+
+    // Số mol CaCO3 phản ứng trong bước thời gian này
+
+    const delta = Math.min(
+        rate * dt,
+        remainingCa,
+        remainingH / 2
+    );
+
+    remainingCa -= delta;
+
+    remainingH -= 2 * delta;
+
+    producedCO2 += delta;
+
+    elapsed += dt;
+
+    // Đá nhỏ dần theo lượng CaCO3 đã phản ứng
+
+    const remainingRatio = initialCa > 0
+        ? remainingCa / initialCa
+        : 0;
+
+    rocks.forEach(rock => {
+
+        const scale = Math.max(
+            0.001,
+            Math.pow(remainingRatio, 1 / 3)
+        );
+
+        rock.scale.setScalar(scale);
+
+        rock.visible = remainingRatio > 0.0001;
+
+    });
+
+    // Sinh bọt CO2
+
+    bubbleAccumulator += delta * 1200;
+
+    while (bubbleAccumulator >= 1) {
+
+        createBubble();
+
+        bubbleAccumulator--;
+
+    }
+
+    // Lưu dữ liệu đồ thị
+
+    if (
+        history.length === 0 ||
+        elapsed - history[history.length - 1][0] >= 0.2
+    ) {
+
+        history.push([
+            elapsed,
+            producedCO2 * 24000
+        ]);
+
+    }
+
+    // Kiểm tra chất giới hạn
+
+    if (remainingCa <= 0.0000001) {
+
+        remainingCa = 0;
+
+        finished = true;
+
+    }
+
+    if (remainingH <= 0.0000001) {
+
+        remainingH = 0;
+
+        finished = true;
+
+    }
+
+    if (finished) {
+
+        running = false;
+
+    }
+
+    updateUI();
+
+    updatePhase();
+
+}
+
+
+// =====================================
+// 13. CẬP NHẬT TRẠNG THÁI
+// =====================================
+
+function updatePhase() {
+
+    const before = elapsed === 0;
+
+    const after = finished;
+
+    document.getElementById("before")
+        .classList.toggle("active", before);
+
+    document.getElementById("during")
+        .classList.toggle("active", !before && !after);
+
+    document.getElementById("after")
+        .classList.toggle("active", after);
+
+    const progress = initialCa > 0
+        ? (1 - remainingCa / initialCa) * 100
+        : 0;
+
+    document.getElementById("progressBar")
+        .style.width = progress.toFixed(2) + "%";
+
+    let state = "";
+
+    if (before) {
+
+        state = "TRƯỚC PHẢN ỨNG";
+
+        phaseText.textContent =
+            "Đá vôi nguyên vẹn - chưa xuất hiện CO₂";
+
+        status.textContent =
+            "Sẵn sàng bắt đầu thí nghiệm";
+
+    }
+
+    else if (!after) {
+
+        state = "ĐANG PHẢN ỨNG";
+
+        phaseText.textContent =
+            "Đá vôi đang nhỏ dần - CO₂ liên tục thoát ra";
+
+        status.textContent =
+            "Phản ứng hóa học đang diễn ra";
+
+    }
+
+    else {
+
+        state = "SAU PHẢN ỨNG";
+
+        phaseText.textContent =
+            remainingCa < 0.000001
+            ? "CaCO₃ đã phản ứng hết"
+            : "HCl đã phản ứng hết - CaCO₃ còn dư";
+
+        status.textContent =
+            "Phản ứng kết thúc - chất giới hạn đã hết";
+
+    }
+
+    stateTag.textContent = state;
+
+}
+
+
+// =====================================
+// 14. CẬP NHẬT THÔNG SỐ
+// =====================================
+
+function updateUI() {
+
+    const p = parameters();
+
+    massValue.textContent = p.mass + " g";
+
+    concValue.textContent = p.concentration.toFixed(1) + " M";
+
+    volValue.textContent = Math.round(p.volume * 1000) + " ml";
+
+    tempValue.textContent = p.temperature + " °C";
+
+    remaining.textContent =
+        (remainingCa * MOLAR_MASS).toFixed(2) + " g";
+
+    acid.textContent =
+        remainingH.toFixed(3) + " mol";
+
+    gas.textContent =
+        Math.round(producedCO2 * 24000) + " ml";
+
+    time.textContent =
+        elapsed.toFixed(1) + " s";
+
+    drawChart();
+
+}
+
+
+// =====================================
+// 15. ĐỒ THỊ CO2
+// =====================================
+
+function drawChart() {
+
+    const chart = document.getElementById("chart");
+
+    const ctx = chart.getContext("2d");
+
+    const w = chart.width;
+
+    const h = chart.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = "#29415b";
+
+    ctx.lineWidth = 1;
+
+    for (let i = 1; i < 5; i++) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(0, h * i / 5);
+
+        ctx.lineTo(w, h * i / 5);
+
+        ctx.stroke();
+
+    }
+
+    if (history.length < 2) return;
+
+    const maxX = Math.max(
+        10,
+        history[history.length - 1][0]
+    );
+
+    const maxY = Math.max(
+        10,
+        ...history.map(point => point[1])
+    );
+
+    ctx.beginPath();
+
+    history.forEach((point, i) => {
+
+        const x = point[0] / maxX * w;
+
+        const y = h - 10 - point[1] / maxY * (h - 25);
+
+        if (i === 0) {
+
+            ctx.moveTo(x, y);
+
+        } else {
+
+            ctx.lineTo(x, y);
+
+        }
+
+    });
+
+    ctx.strokeStyle = "#61e4ee";
+
+    ctx.lineWidth = 3;
+
+    ctx.stroke();
+
+    ctx.fillStyle = "#9ebbd2";
+
+    ctx.font = "13px Arial";
+
+    ctx.fillText("CO₂ (ml)", 10, 16);
+
+}
+
+
+// =====================================
+// 16. ĐIỀU KHIỂN
+// =====================================
+
+start.onclick = function() {
+
+    if (!finished && remainingCa > 0 && remainingH > 0) {
+
+        running = true;
+
+    }
+
+};
+
+pause.onclick = function() {
+
+    running = false;
+
+};
+
+reset.onclick = function() {
+
+    resetSimulation();
+
+};
+
+rockType.onchange = function() {
+
+    if (!running && elapsed === 0) {
+
+        resetSimulation();
+
+    }
+
+};
+
+[mass, conc, vol, temp].forEach(input => {
+
+    input.addEventListener("input", () => {
+
+        updateUI();
+
+    });
+
+});
+
+
+// =====================================
+// 17. CẬP NHẬT BỌT KHÍ
+// =====================================
+
+function updateParticles(dt) {
+
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+
+        const bubble = bubbles[i];
+
+        bubble.userData.age += dt;
+
+        bubble.position.y +=
+            bubble.userData.speed * dt;
+
+        bubble.position.x +=
+            Math.sin(
+                bubble.userData.age * 3 +
+                bubble.userData.phase
+            ) * dt * 0.12;
+
+        bubble.position.z +=
+            Math.cos(
+                bubble.userData.age * 2 +
+                bubble.userData.phase
+            ) * dt * 0.12;
+
+        const scale =
+            0.04 + bubble.userData.age * 0.009;
+
+        bubble.scale.setScalar(scale);
+
+        // Khi bọt chạm mặt dung dịch
+
+        if (
+            bubble.position.y >= liquidSurface.position.y
+        ) {
+
+            createRipple(
+                bubble.position.x,
+                bubble.position.z
+            );
+
+            scene.remove(bubble);
+
+            bubbles.splice(i, 1);
+
+        }
+
+    }
+
+    // Gợn sóng
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+
+        const ripple = ripples[i];
+
+        ripple.userData.age += dt;
+
+        ripple.scale.setScalar(
+            1 + ripple.userData.age * 3
+        );
+
+        ripple.material.opacity = Math.max(
+            0,
+            0.7 - ripple.userData.age
+        );
+
+        if (ripple.userData.age > 0.7) {
+
+            scene.remove(ripple);
+
+            ripples.splice(i, 1);
+
+        }
+
+    }
+
+}
+
+
+// =====================================
+// 18. RESIZE
+// =====================================
+
+function resize() {
+
+    const width = canvas.clientWidth;
+
+    const height = canvas.clientHeight;
+
+    if (!width || !height) return;
+
+    renderer.setSize(width, height, false);
+
+    camera.aspect = width / height;
+
+    camera.updateProjectionMatrix();
+
+}
+
+window.addEventListener("resize", resize);
+
+new ResizeObserver(resize).observe(canvas);
+
+
+// =====================================
+// 19. VÒNG LẶP 3D
+// =====================================
+
+let lastTime = performance.now();
+
+function animate(now) {
+
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(
+        (now - lastTime) / 1000,
+        0.05
+    );
+
+    lastTime = now;
+
+    // Tăng tốc thời gian mô phỏng 2 lần
+
+    if (running) {
+
+        reactionStep(dt * 2);
+
+    }
+
+    updateParticles(dt);
+
+    controls.update();
+
+    renderer.render(scene, camera);
+
+}
+
+resetSimulation();
+
+resize();
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
