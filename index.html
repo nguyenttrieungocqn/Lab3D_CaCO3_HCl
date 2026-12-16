@@ -1,1574 +1,1516 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab3D - Chemical Reaction Simulator</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: #07111f;
-    color: #eaf5ff;
-    font-family: Arial, sans-serif;
-}
-
-header {
-    padding: 16px 22px;
-    background: #0d1b2c;
-    border-bottom: 1px solid #29415b;
-    display: flex;
-    justify-content: space-between;
-}
-
-header h2 {
-    margin: 0;
-    color: #59dce9;
-    letter-spacing: 2px;
-}
-
-header small {
-    color: #9eb3c9;
-}
-
-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 15px;
-    padding: 15px;
-}
-
-.stage {
-    position: relative;
-    height: 680px;
-    min-width: 0;
-    background: #091827;
-    border: 1px solid #29415b;
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-#scene {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.hud {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    pointer-events: none;
-}
-
-.hud h3 {
-    margin: 0 0 5px;
-    font-size: 20px;
-}
-
-.hud small {
-    color: #a7bbce;
-}
-
-.tag {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 7px 12px;
-    background: #14364b;
-    border: 1px solid #40c9db;
-    border-radius: 20px;
-    color: #83eaf2;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.phase-panel {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    width: 300px;
-    max-width: 48%;
-    background: #07111fee;
-    padding: 12px;
-    border: 1px solid #35516a;
-    border-radius: 10px;
-    pointer-events: none;
-}
-
-.phase-list {
-    display: flex;
-    justify-content: space-between;
-    gap: 5px;
-}
-
-.phase {
-    font-size: 10px;
-    color: #71869c;
-    font-weight: bold;
-}
-
-.phase.active {
-    color: #65e5ee;
-}
-
-.progress {
-    height: 9px;
-    background: #263d53;
-    border-radius: 20px;
-    margin-top: 12px;
-    overflow: hidden;
-}
-
-#progressBar {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg, #24a8bd, #9ffaff);
-    transition: width .15s;
-}
-
-#phaseText {
-    font-size: 11px;
-    color: #bcd2e5;
-    margin-top: 8px;
-}
-
-.legend {
-    position: absolute;
-    bottom: 15px;
-    right: 15px;
-    background: #07111fee;
-    border: 1px solid #35516a;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 11px;
-    line-height: 2;
-}
-
-.legend b {
-    color: #7be5ef;
-}
-
-.dot {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    margin-right: 7px;
-}
-
-.rock-dot { background: #c2bba8; }
-.gas-dot { background: #b8f8ff; }
-.liquid-dot { background: #329fce; }
-
-.side {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.panel {
-    background: #0e1d2e;
-    border: 1px solid #29415b;
-    border-radius: 12px;
-    padding: 16px;
-}
-
-.panel h3 {
-    margin: 0 0 15px;
-    font-size: 16px;
-}
-
-.control {
-    margin-bottom: 15px;
-}
-
-.control label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-}
-
-.value {
-    color: #62e0eb;
-    font-weight: bold;
-}
-
-input[type=range] {
-    width: 100%;
-    accent-color: #45d0df;
-    margin-top: 10px;
-}
-
-select {
-    width: 100%;
-    padding: 9px;
-    background: #091827;
-    color: white;
-    border: 1px solid #35516a;
-    border-radius: 7px;
-}
-
-.buttons {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-}
-
-button {
-    padding: 11px 5px;
-    background: #19334b;
-    color: white;
-    border: 1px solid #3a607e;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-button:hover {
-    background: #24516b;
-}
-
-button.primary {
-    background: #087e91;
-    border-color: #40d3e1;
-}
-
-.metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-}
-
-.metric {
-    background: #14283c;
-    padding: 12px;
-    border-radius: 8px;
-}
-
-.metric small {
-    color: #9db3c9;
-    font-size: 11px;
-}
-
-.metric strong {
-    display: block;
-    font-size: 19px;
-    margin-top: 5px;
-    color: #73e4ee;
-}
-
-.status {
-    margin-top: 12px;
-    padding: 10px;
-    background: #153044;
-    border-radius: 8px;
-    color: #78e5ed;
-    font-size: 12px;
-}
-
-#chart {
-    width: 100%;
-    height: 135px;
-    margin-top: 12px;
-}
-
-.equation {
-    color: #b7ccdf;
-    font-size: 12px;
-    line-height: 1.8;
-    border-top: 1px solid #29415b;
-    padding-top: 12px;
-    margin-top: 14px;
-}
-
-footer {
-    text-align: center;
-    color: #71869c;
-    padding: 12px;
-    font-size: 11px;
-}
-
-@media(max-width: 950px) {
-    main {
-        grid-template-columns: 1fr;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Hình 3D Phản Ứng Hóa Học: CaCO₃ + 2HCl</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
     }
-
-    .stage {
-        height: 520px;
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      touch-action: none;
+      user-select: none;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%);
     }
-}
-
-@media(max-width: 550px) {
-    .stage {
-        height: 430px;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
-
-    .phase-panel {
-        top: 95px;
-        left: 12px;
-        right: auto;
-        max-width: 90%;
-        width: 280px;
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 10;
     }
-
-    .legend {
-        font-size: 9px;
+    .label-badge {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
-}
-</style>
+    .label-dot {
+      width: 7px;
+      height: 7px;
+      background: #38bdf8;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      margin: 3px auto 0;
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+    /* Custom scrollbar for sidebar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
 </head>
+<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
 
-<body>
-
-<header>
-    <div>
-        <h2>LAB3D</h2>
-        <small>CHEMICAL REACTION SIMULATOR</small>
-    </div>
-    <small>3D LABORATORY v2.0</small>
-</header>
-
-<main>
-
-<section class="stage">
-
-    <canvas id="scene"></canvas>
-
-    <div class="hud">
-        <h3>CaCO₃ + 2HCl</h3>
-        <small>Calcium carbonate reaction</small>
-        <br>
-        <span class="tag" id="stateTag">TRƯỚC PHẢN ỨNG</span>
+  <!-- Top Header -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+        <i data-lucide="flask-conical" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-white leading-tight">
+          Mô Hình 3D Thí Nghiệm: CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O
+        </h1>
+        <p class="text-xs text-slate-400">
+          Mô phỏng theo sơ đồ điều chế &amp; thu khí CO₂ bằng phương pháp dời nước (25°C, 1 bar)
+        </p>
+      </div>
     </div>
 
-    <div class="phase-panel">
-
-        <div class="phase-list">
-            <span class="phase active" id="before">1. TRƯỚC</span>
-            <span class="phase" id="during">2. ĐANG PHẢN ỨNG</span>
-            <span class="phase" id="after">3. SAU</span>
-        </div>
-
-        <div class="progress">
-            <div id="progressBar"></div>
-        </div>
-
-        <div id="phaseText">
-            Đá vôi nguyên vẹn - chưa có CO₂
-        </div>
-
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+        <button id="btn-mode-apparatus" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition">
+          Bộ Thí Nghiệm 3D
+        </button>
+        <button id="btn-mode-molecule" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition">
+          Cơ Chế Phân Tử 3D
+        </button>
+      </div>
+      <button id="btn-toggle-labels" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
+        <i data-lucide="tag" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span>Nhãn 3D</span>
+      </button>
     </div>
+  </header>
 
-    <div class="legend">
-        <b>CHÚ THÍCH</b><br>
-        <span class="dot rock-dot"></span> CaCO₃ - Đá vôi<br>
-        <span class="dot gas-dot"></span> CO₂ - Bọt khí<br>
-        <span class="dot liquid-dot"></span> HCl - Dung dịch
-    </div>
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0">
 
-</section>
+    <!-- 3D Viewport -->
+    <section class="relative flex-1 min-h-[460px] lg:min-h-0 flex flex-col">
+      <div id="canvas-container" class="flex-1">
+        <!-- 3D Labels Overlay -->
+        <div id="labels-layer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
 
-<aside class="side">
-
-    <section class="panel">
-
-        <h3>Thiết lập thí nghiệm</h3>
-
-        <div class="control">
-            <label>
-                Khối lượng CaCO₃
-                <span class="value" id="massValue">20 g</span>
-            </label>
-            <input id="mass" type="range"
-                min="5" max="50" value="20">
+        <!-- Top-Left Camera Presets -->
+        <div id="camera-bar" class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+          <button data-cam="overview" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500/90 text-slate-950 shadow backdrop-blur transition">
+            Toàn cảnh
+          </button>
+          <button data-cam="flask" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition">
+            Bình phản ứng
+          </button>
+          <button data-cam="funnel" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition">
+            Phễu &amp; Khóa HCl
+          </button>
+          <button data-cam="cylinder" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition">
+            Ống đong thu khí
+          </button>
         </div>
 
-        <div class="control">
-            <label>
-                Nồng độ HCl
-                <span class="value" id="concValue">2.0 M</span>
-            </label>
-            <input id="conc" type="range"
-                min="0.1" max="5" step="0.1" value="2">
+        <!-- Top-Right Status Badge -->
+        <div class="absolute top-3 right-3 z-10 flex items-center gap-2 bg-slate-900/85 backdrop-blur border border-slate-700/80 px-3 py-1.5 rounded-full text-xs">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <span id="status-text" class="font-medium text-slate-200">Khóa phễu đang đóng</span>
         </div>
 
-        <div class="control">
-            <label>
-                Thể tích HCl
-                <span class="value" id="volValue">250 ml</span>
-            </label>
-            <input id="vol" type="range"
-                min="100" max="500" step="10" value="250">
+        <!-- Bottom-Left Interaction Hint -->
+        <div class="hidden sm:flex absolute bottom-3 left-3 z-10 items-center gap-2 bg-slate-900/75 backdrop-blur border border-slate-800 px-3 py-1.5 rounded-lg text-[11px] text-slate-400">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span>Kéo để xoay • Cuộn để thu phóng • Giữ chuột phải để dịch chuyển • Nhấp vào khóa phễu để đóng/mở</span>
         </div>
 
-        <div class="control">
-            <label>
-                Nhiệt độ
-                <span class="value" id="tempValue">25 °C</span>
-            </label>
-            <input id="temp" type="range"
-                min="10" max="80" value="25">
+        <!-- Molecule Mode Legend (hidden in apparatus mode) -->
+        <div id="molecule-legend" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto z-10 bg-slate-900/90 backdrop-blur border border-slate-700 p-3 rounded-xl text-xs max-w-md">
+          <div class="font-semibold text-sky-400 mb-1.5">Mô hình phân tử phản ứng CaCO₃ + 2HCl</div>
+          <div class="grid grid-cols-3 gap-x-3 gap-y-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>Ca²⁺ (Canxi)</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-600 border border-slate-400 inline-block"></span>C (Cacbon)</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>O (Oxi)</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-white inline-block"></span>H⁺ (Hiđro)</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-lime-400 inline-block"></span>Cl⁻ (Clo)</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span>Liên kết hóa học</div>
+          </div>
         </div>
-
-        <div class="control">
-            <label>Hình dạng đá vôi</label>
-            <select id="rockType">
-                <option value="1">Viên đá lớn</option>
-                <option value="3">Sỏi nhỏ</option>
-                <option value="8">Bột đá</option>
-            </select>
-        </div>
-
-        <div class="buttons">
-            <button class="primary" id="start">▶ Chạy</button>
-            <button id="pause">Ⅱ Dừng</button>
-            <button id="reset">↺ Reset</button>
-        </div>
-
-        <div class="equation">
-            <b>Phương trình hóa học:</b><br>
-            CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑
-        </div>
-
+      </div>
     </section>
 
-    <section class="panel">
+    <!-- Right Control & Data Sidebar -->
+    <aside class="w-full lg:w-96 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col shrink-0 lg:overflow-y-auto">
+      <div class="p-4 space-y-4">
 
-        <h3>Kết quả mô phỏng</h3>
+        <!-- Reaction Control Card -->
+        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              Điều Khiển Phản Ứng
+            </h2>
+            <button id="btn-reset" class="px-2.5 py-1 text-xs font-medium rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+              Làm lại
+            </button>
+          </div>
 
-        <div class="metrics">
+          <!-- Stopcock Toggle Button -->
+          <button id="btn-stopcock" class="w-full py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950">
+            <i data-lucide="droplets" class="w-4 h-4"></i>
+            <span id="stopcock-btn-label">Mở khóa phễu nhỏ giọt HCl</span>
+          </button>
 
-            <div class="metric">
-                <small>CaCO₃ còn lại</small>
-                <strong id="remaining">20.00 g</strong>
+          <!-- Sliders -->
+          <div class="space-y-2.5 pt-1">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Khối lượng CaCO₃ (bình cầu):</span>
+                <span id="val-caco3" class="font-semibold text-white">0.25 g</span>
+              </div>
+              <input id="slider-caco3" type="range" min="0.10" max="0.40" step="0.05" value="0.25" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                <span>0.10 g (24.8 mL CO₂)</span>
+                <span>0.40 g (99.2 mL CO₂)</span>
+              </div>
             </div>
 
-            <div class="metric">
-                <small>HCl còn lại</small>
-                <strong id="acid">0.50 mol</strong>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Nồng độ dd HCl (20 mL trong phễu):</span>
+                <span id="val-hcl" class="font-semibold text-white">1.0 M</span>
+              </div>
+              <input id="slider-hcl" type="range" min="0.2" max="2.0" step="0.1" value="1.0" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                <span>0.2 M (4 mmol)</span>
+                <span>2.0 M (40 mmol)</span>
+              </div>
             </div>
 
-            <div class="metric">
-                <small>CO₂ tạo thành</small>
-                <strong id="gas">0 ml</strong>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Tốc độ mô phỏng:</span>
+                <span id="val-speed" class="font-semibold text-sky-400">1.0x</span>
+              </div>
+              <input id="slider-speed" type="range" min="0.5" max="3.0" step="0.5" value="1.0" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
             </div>
-
-            <div class="metric">
-                <small>Thời gian</small>
-                <strong id="time">0.0 s</strong>
-            </div>
-
+          </div>
         </div>
 
-        <div class="status" id="status">
-            Sẵn sàng bắt đầu thí nghiệm
+        <!-- Live Measurements & Whiteboard Formula -->
+        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            Số Liệu Thực Nghiệm &amp; Tính Toán
+          </h2>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900/80 border border-slate-700/60 rounded-lg p-2.5">
+              <div class="text-[11px] text-slate-400">Thể tích CO₂ thu được</div>
+              <div id="readout-vol-ml" class="text-lg font-bold text-sky-400 tabular-nums">0.0 mL</div>
+              <div id="readout-vol-l" class="text-[11px] text-slate-500 tabular-nums">0.0000 L</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-700/60 rounded-lg p-2.5">
+              <div class="text-[11px] text-slate-400">Số mol khí n<sub>CO₂</sub></div>
+              <div id="readout-mol-co2" class="text-lg font-bold text-emerald-400 tabular-nums">0.0000</div>
+              <div class="text-[11px] text-slate-500">mol (V / 24.79)</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Tiến độ phản ứng:</span>
+              <span id="readout-progress" class="font-semibold text-white tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <div id="limiting-note" class="text-[11px] text-slate-400 mt-1.5">
+              Chất hết trước: Đang tính...
+            </div>
+          </div>
+
+          <!-- Whiteboard Equation Box -->
+          <div class="bg-slate-950/80 border border-slate-700/80 rounded-lg p-3 text-xs space-y-1.5">
+            <div class="font-semibold text-slate-200 text-center">
+              CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O
+            </div>
+            <div class="text-[11px] text-slate-400 text-center">
+              Công thức trên bảng: <span class="text-sky-300 font-semibold">n<sub>CO₂</sub> = V / 24,79</span> (đkc: 25°C, 1 bar)
+            </div>
+          </div>
         </div>
 
-        <h3 style="margin-top:18px">
-            Đồ thị thể tích CO₂
-        </h3>
-
-        <canvas id="chart" width="600" height="180"></canvas>
-
-    </section>
-
-</aside>
-</main>
-
-<footer>
-    LAB3D - Interactive Chemistry Simulation
-    | Mô hình động học mang tính minh họa giáo dục
-</footer>
-
-
-<script type="importmap">
-{
-    "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-    }
-}
-</script>
-
-<script type="module">
-
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-import { OrbitControls } from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
- 
-
-// Lấy các phần tử HTML bằng ID một cách tường minh
-const $ = id => document.getElementById(id);
-
-const canvas = $("scene");
-
-const mass = $("mass");
-const conc = $("conc");
-const vol = $("vol");
-const temp = $("temp");
-const rockType = $("rockType");
-
-const massValue = $("massValue");
-const concValue = $("concValue");
-const volValue = $("volValue");
-const tempValue = $("tempValue");
-
-const remaining = $("remaining");
-const acid = $("acid");
-const gas = $("gas");
-const time = $("time");
-
-const phaseText = $("phaseText");
-const status = $("status");
-const stateTag = $("stateTag");
-
-const progressBar = $("progressBar");
-
-const before = $("before");
-const during = $("during");
-const after = $("after");
-
-const start = $("start");
-const pause = $("pause");
-const reset = $("reset");
-
-
-// =====================================
-// 1. KHỞI TẠO SCENE 3D
-// =====================================
-
-
-const scene = new THREE.Scene();
-
-scene.background = new THREE.Color("#091827");
-
-scene.fog = new THREE.Fog("#091827", 12, 25);
-
-const camera = new THREE.PerspectiveCamera(
-    45,
-    1,
-    0.1,
-    100
-);
-
-camera.position.set(5, 4.5, 7);
-
-const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true
-});
-
-renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-);
-
-renderer.shadowMap.enabled = true;
-
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-
-renderer.toneMappingExposure = 1.25;
-
-const controls = new OrbitControls(camera, canvas);
-
-controls.enableDamping = true;
-
-controls.target.set(0, 1.5, 0);
-
-controls.minDistance = 4;
-
-controls.maxDistance = 13;
-
-
-// =====================================
-// 2. ÁNH SÁNG
-// =====================================
-
-scene.add(
-    new THREE.HemisphereLight(
-        0xd7f3ff,
-        0x243447,
-        2.2
-    )
-);
-
-const light = new THREE.DirectionalLight(
-    0xffffff,
-    4
-);
-
-light.position.set(4, 8, 5);
-
-light.castShadow = true;
-
-scene.add(light);
-
-const blueLight = new THREE.PointLight(
-    0x42d9ff,
-    25,
-    15
-);
-
-blueLight.position.set(-3, 4, 2);
-
-scene.add(blueLight);
-
-
-// =====================================
-// 3. BÀN THÍ NGHIỆM
-// =====================================
-
-const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(100, 100),
-    new THREE.MeshStandardMaterial({
-        color: 0x142638,
-        roughness: 0.8
-    })
-);
-
-floor.rotation.x = -Math.PI / 2;
-
-floor.position.y = -0.2;
-
-floor.receiveShadow = true;
-
-scene.add(floor);
-
-const table = new THREE.Mesh(
-    new THREE.BoxGeometry(8, 0.2, 6),
-    new THREE.MeshStandardMaterial({
-        color: 0x34495c,
-        metalness: 0.3,
-        roughness: 0.5
-    })
-);
-
-table.position.y = -0.3;
-
-table.castShadow = true;
-
-scene.add(table);
-
-
-// =====================================
-// 4. CỐC THỦY TINH
-// =====================================
-
-const beaker = new THREE.Group();
-
-scene.add(beaker);
-
-const glassMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x9adcf0,
-    transparent: true,
-    opacity: 0.24,
-    roughness: 0.12,
-    metalness: 0,
-    side: THREE.DoubleSide,
-    depthWrite: false
-});
-
-const glass = new THREE.Mesh(
-    new THREE.CylinderGeometry(
-        1.2, 1.1, 2.7, 64, 1, true
-    ),
-    glassMaterial
-);
-
-glass.position.y = 1.4;
-
-beaker.add(glass);
-
-const bottomGlass = new THREE.Mesh(
-    new THREE.CylinderGeometry(
-        1.1, 1.1, 0.08, 64
-    ),
-    glassMaterial
-);
-
-bottomGlass.position.y = 0.08;
-
-beaker.add(bottomGlass);
-
-const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(1.2, 0.045, 12, 64),
-    new THREE.MeshStandardMaterial({
-        color: 0xa5d8eb,
-        metalness: 0.3,
-        roughness: 0.2
-    })
-);
-
-rim.rotation.x = Math.PI / 2;
-
-rim.position.y = 2.77;
-
-beaker.add(rim);
-
-
-// =====================================
-// 5. DUNG DỊCH HCL
-// =====================================
-
-const liquidMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x258fbd,
-    transparent: true,
-    opacity: 0.65,
-    roughness: 0.12,
-    metalness: 0.05,
-    side: THREE.DoubleSide
-});
-
-const liquid = new THREE.Mesh(
-    new THREE.CylinderGeometry(
-        1.13, 1.05, 1, 64
-    ),
-    liquidMaterial
-);
-
-scene.add(liquid);
-
-const liquidSurface = new THREE.Mesh(
-    new THREE.CircleGeometry(1.13, 64),
-    new THREE.MeshBasicMaterial({
-        color: 0x51c7ed,
-        transparent: true,
-        opacity: 0.6,
-        side: THREE.DoubleSide
-    })
-);
-
-liquidSurface.rotation.x = -Math.PI / 2;
-
-scene.add(liquidSurface);
-
-
-// =====================================
-// 6. ĐÁ VÔI CaCO3
-// =====================================
-
-const rockGroup = new THREE.Group();
-
-scene.add(rockGroup);
-
-const rockMaterial = new THREE.MeshStandardMaterial({
-    color: 0xb8b2a3,
-    roughness: 0.95
-});
-
-const rockDark = new THREE.MeshStandardMaterial({
-    color: 0x777d78,
-    roughness: 1
-});
-
-let rocks = [];
-
-function createRock(radius) {
-
-    // Rhombohedral calcite-like crystal instead of the previous rounded icosahedron.
-    const geometry = new THREE.BoxGeometry(
-        radius * 2.05,
-        radius * 1.45,
-        radius * 1.75,
-        1, 1, 1
-    );
-
-    const pos = geometry.attributes.position;
-    const shear = 0.24 + Math.random() * 0.12;
-    const twist = (Math.random() - 0.5) * 0.12;
-
-    for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        const z = pos.getZ(i);
-
-        pos.setXYZ(
-            i,
-            x + y * shear + z * 0.08,
-            y,
-            z + y * 0.16 - x * twist
-        );
-    }
-
-    geometry.computeVertexNormals();
-
-    const mesh = new THREE.Mesh(
-        geometry,
-        Math.random() > 0.25
-            ? rockMaterial
-            : rockDark
-    );
-
-    mesh.castShadow = true;
-
-    mesh.receiveShadow = true;
-
-    return mesh;
-}
-function buildRocks() {
-
-    while (rockGroup.children.length > 0) {
-
-        rockGroup.remove(rockGroup.children[0]);
-
-    }
-
-    rocks = [];
-
-    const type = Number(
-        document.getElementById("rockType").value
-    );
-
-    const count = type === 1 ? 5 : type === 3 ? 12 : 25;
-
-    const radius = type === 1 ? 0.36 :
-                   type === 3 ? 0.24 : 0.14;
-
-    for (let i = 0; i < count; i++) {
-
-        const rock = createRock(radius);
-
-        const angle = i * 2.4;
-
-        const distance = Math.sqrt(Math.random()) * 0.7;
-
-        rock.position.set(
-            Math.cos(angle) * distance,
-            0.27 + Math.random() * 0.08,
-            Math.sin(angle) * distance
-        );
-
-        rock.rotation.set(
-            Math.random() * 3,
-            Math.random() * 3,
-            Math.random() * 3
-        );
-
-        rockGroup.add(rock);
-
-        rocks.push(rock);
-
-    }
-
-}
-
-
-// =====================================
-// 7. BỌT KHÍ CO2
-// =====================================
-
-const bubbleMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xe0fbff,
-    emissive: 0x238ba0,
-    emissiveIntensity: 0.5,
-    roughness: 0.05,
-    metalness: 0,
-    transparent: true,
-    opacity: 0.95,
-    clearcoat: 1
-});
-
-const bubbleGeometry = new THREE.SphereGeometry(
-    1, 16, 12
-);
-
-let bubbles = [];
-
-function createBubble() {
-
-    if (bubbles.length > 250) return;
-
-    const visibleRocks = rocks.filter(
-        rock => rock.visible
-    );
-
-    if (visibleRocks.length === 0) return;
-
-    const rock = visibleRocks[
-        Math.floor(Math.random() * visibleRocks.length)
-    ];
-
-    const bubble = new THREE.Mesh(
-        bubbleGeometry,
-        bubbleMaterial
-    );
-
-    const size = 0.025 + Math.random() * 0.035;
-
-    bubble.scale.setScalar(size);
-
-    bubble.position.copy(rock.position);
-
-    bubble.position.x += (Math.random() - 0.5) * 0.3;
-
-    bubble.position.z += (Math.random() - 0.5) * 0.3;
-
-    bubble.position.y += 0.1;
-
-    bubble.userData = {
-        speed: 0.6 + Math.random() * 0.8,
-        age: 0,
-        phase: Math.random() * 6
+        <!-- Apparatus Guide -->
+        <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+          <h3 class="font-semibold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-sky-400"></i>
+            Cấu tạo bộ thí nghiệm (theo ảnh &amp; video)
+          </h3>
+          <ul class="space-y-1 text-[11px] text-slate-400 list-disc pl-4">
+            <li><strong class="text-slate-200">Phễu nhỏ giọt:</strong> Chứa dung dịch HCl trong suốt, có khóa vặn điều chỉnh tốc độ nhỏ giọt.</li>
+            <li><strong class="text-slate-200">Bình cầu có nhánh:</strong> Gắn trên giá sắt với vòng đỡ &amp; kẹp, chứa bột CaCO₃ trắng, đậy nút cao su.</li>
+            <li><strong class="text-slate-200">Ống dẫn khí màu vàng:</strong> Dẫn khí CO₂ từ nhánh bình cầu vào chậu nước.</li>
+            <li><strong class="text-slate-200">Chậu thủy tinh &amp; Ống đong 100 mL:</strong> Ống đong úp ngược (đế xanh) thu khí CO₂ bằng cách đẩy nước xuống.</li>
+          </ul>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // =========================================================
+    // 1. CHEMISTRY & SIMULATION STATE
+    // =========================================================
+    const MOLAR_MASS_CACO3 = 100.09; // g/mol
+    const MOLAR_VOL_STP_25 = 24.79;  // L/mol (25°C, 1 bar)
+    const HCL_VOL_L = 0.020;         // 20 mL in funnel
+
+    const state = {
+      mode: 'apparatus', // 'apparatus' | 'molecule'
+      showLabels: true,
+      stopcockOpen: false,
+      caco3MassG: 0.25,
+      hclMolarity: 1.0,
+      speed: 1.0,
+
+      // Dynamic reaction state
+      hclAddedRatio: 0,     // 0..1 of 20 mL added
+      reactedCaco3Mol: 0,   // mol reacted so far
+      co2VolML: 0,          // mL collected in cylinder
+      reactionDone: false,
+
+      // Computed targets
+      maxCo2ML: 0,
+      limitingAgent: 'CaCO₃'
     };
 
-    scene.add(bubble);
+    function computeStoichiometry() {
+      const nCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
+      const nHCl = state.hclMolarity * HCL_VOL_L;
+      const nCo2FromCa = nCaCO3;
+      const nCo2FromHCl = nHCl / 2;
+      const maxCo2Mol = Math.min(nCo2FromCa, nCo2FromHCl);
+      state.maxCo2ML = maxCo2Mol * MOLAR_VOL_STP_25 * 1000;
 
-    bubbles.push(bubble);
+      if (Math.abs(nCo2FromCa - nCo2FromHCl) < 1e-5) {
+        state.limitingAgent = 'Phản ứng vừa đủ';
+      } else if (nCo2FromCa < nCo2FromHCl) {
+        state.limitingAgent = 'CaCO₃ hết trước (HCl dư)';
+      } else {
+        state.limitingAgent = 'HCl hết trước (CaCO₃ còn dư)';
+      }
+      document.getElementById('limiting-note').textContent = state.limitingAgent;
+    }
+    computeStoichiometry();
 
-}
+    // =========================================================
+    // 2. THREE.JS SCENE SETUP & CUSTOM ORBIT CONTROLS
+    // =========================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
 
-
-// =====================================
-// 8. GỢN SÓNG KHI BỌT CHẠM MẶT NƯỚC
-// =====================================
-
-let ripples = [];
-
-function createRipple(x, z) {
-
-    const ripple = new THREE.Mesh(
-        new THREE.RingGeometry(0.04, 0.08, 32),
-        new THREE.MeshBasicMaterial({
-            color: 0xa8f6ff,
-            transparent: true,
-            opacity: 0.7,
-            side: THREE.DoubleSide
-        })
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100
     );
 
-    ripple.rotation.x = -Math.PI / 2;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.insertBefore(renderer.domElement, container.firstChild);
 
-    ripple.position.set(
-        x,
-        liquidSurface.position.y + 0.02,
-        z
-    );
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.75);
+    scene.add(ambientLight);
 
-    ripple.userData.age = 0;
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(5, 9, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 25;
+    keyLight.shadow.camera.left = -6;
+    keyLight.shadow.camera.right = 6;
+    keyLight.shadow.camera.top = 6;
+    keyLight.shadow.camera.bottom = -6;
+    scene.add(keyLight);
 
-    scene.add(ripple);
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+    fillLight.position.set(-6, 4, -4);
+    scene.add(fillLight);
 
-    ripples.push(ripple);
+    const rimLight = new THREE.PointLight(0x38bdf8, 0.5, 18);
+    rimLight.position.set(2, 5, -5);
+    scene.add(rimLight);
 
-}
-
-
-// =====================================
-// 9. THÔNG SỐ HÓA HỌC
-// =====================================
-
-const MOLAR_MASS = 100.086;
-
-let initialCa = 0;
-
-let remainingCa = 0;
-
-let initialH = 0;
-
-let remainingH = 0;
-
-let producedCO2 = 0;
-
-let elapsed = 0;
-
-let running = false;
-
-let finished = false;
-
-let history = [];
-
-let bubbleAccumulator = 0;
-
-
-// =====================================
-// 10. LẤY THÔNG SỐ TỪ GIAO DIỆN
-// =====================================
-
-function parameters() {
-
-    return {
-
-        mass: Number(mass.value),
-
-        concentration: Number(conc.value),
-
-        volume: Number(vol.value) / 1000,
-
-        temperature: Number(temp.value),
-
-        rockType: Number(rockType.value)
-
+    // Custom Orbit Camera Controller
+    const camCtrl = {
+      target: new THREE.Vector3(0.45, 2.05, 0),
+      goalTarget: new THREE.Vector3(0.45, 2.05, 0),
+      spherical: new THREE.Spherical(8.4, 1.22, 0.32),
+      goalSpherical: new THREE.Spherical(8.4, 1.22, 0.32),
+      isDragging: false,
+      isPanning: false,
+      prevX: 0,
+      prevY: 0,
+      pinchDist: 0
     };
 
-}
+    const CAM_PRESETS = {
+      overview: { target: [0.45, 2.05, 0], radius: 8.4, phi: 1.22, theta: 0.32 },
+      flask:    { target: [-1.1, 1.35, 0], radius: 2.55, phi: 1.30, theta: 0.25 },
+      funnel:   { target: [-1.1, 3.65, 0], radius: 3.0, phi: 1.28, theta: 0.35 },
+      cylinder: { target: [2.25, 0.95, 0], radius: 3.5, phi: 1.18, theta: 0.48 }
+    };
 
+    function setCameraPreset(name) {
+      const p = CAM_PRESETS[name] || CAM_PRESETS.overview;
+      camCtrl.goalTarget.set(p.target[0], p.target[1], p.target[2]);
+      camCtrl.goalSpherical.set(p.radius, p.phi, p.theta);
+      document.querySelectorAll('.cam-btn').forEach(b => {
+        const active = b.dataset.cam === name;
+        b.className = active
+          ? 'cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500/90 text-slate-950 shadow backdrop-blur transition'
+          : 'cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition';
+      });
+    }
 
-// =====================================
-// 11. KHỞI TẠO THÍ NGHIỆM
-// =====================================
+    // Pointer Events for Orbit / Pan / Zoom + Raycasting Stopcock
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
 
-function resetSimulation() {
-
-    const p = parameters();
-
-    initialCa = p.mass / MOLAR_MASS;
-
-    remainingCa = initialCa;
-
-    initialH = p.concentration * p.volume;
-
-    remainingH = initialH;
-
-    producedCO2 = 0;
-
-    elapsed = 0;
-
-    running = false;
-
-    finished = false;
-
-    bubbleAccumulator = 0;
-
-    history = [[0, 0]];
-
-    // Xóa bọt khí cũ
-
-    bubbles.forEach(bubble => scene.remove(bubble));
-
-    bubbles = [];
-
-    ripples.forEach(ripple => scene.remove(ripple));
-
-    ripples = [];
-
-    // Tạo đá mới
-
-    buildRocks();
-
-    // Điều chỉnh mực dung dịch
-
-    const height = 0.6 + (p.volume - 0.1) / 0.4 * 0.8;
-
-    liquid.scale.y = height;
-
-    liquid.position.y = 0.12 + height / 2;
-
-    liquidSurface.position.y = 0.12 + height;
-
-    updateUI();
-
-    updatePhase();
-
-}
-
-
-// =====================================
-// 12. ĐỘNG HỌC PHẢN ỨNG
-// =====================================
-
-function reactionStep(dt) {
-
-    if (!running || finished) return;
-
-    const p = parameters();
-
-    const acidConcentration = remainingH / p.volume;
-
-    // Mô hình tốc độ minh họa:
-    // Tốc độ phụ thuộc diện tích bề mặt, lượng đá,
-    // nồng độ axit và nhiệt độ.
-
-    const surfaceFactor = Math.pow(
-        Math.max(remainingCa / initialCa, 0),
-        2 / 3
-    );
-
-    const temperatureFactor = Math.exp(
-        (35000 / 8.314) *
-        (1 / 298.15 - 1 / (p.temperature + 273.15))
-    );
-
-    const rate = 0.005 *
-        p.rockType *
-        surfaceFactor *
-        acidConcentration *
-        temperatureFactor;
-
-    // Số mol CaCO3 phản ứng trong bước thời gian này
-
-    const delta = Math.min(
-        rate * dt,
-        remainingCa,
-        remainingH / 2
-    );
-
-    remainingCa -= delta;
-
-    remainingH -= 2 * delta;
-
-    producedCO2 += delta;
-
-    elapsed += dt;
-
-    // Đá nhỏ dần theo lượng CaCO3 đã phản ứng
-
-    const remainingRatio = initialCa > 0
-        ? remainingCa / initialCa
-        : 0;
-
-    rocks.forEach(rock => {
-
-        const scale = Math.max(
-            0.001,
-            Math.pow(remainingRatio, 1 / 3)
-        );
-
-        rock.scale.setScalar(scale);
-
-        rock.visible = remainingRatio > 0.0001;
-
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      camCtrl.prevX = e.clientX;
+      camCtrl.prevY = e.clientY;
+      if (e.button === 2 || e.shiftKey) {
+        camCtrl.isPanning = true;
+      } else {
+        camCtrl.isDragging = true;
+      }
     });
 
-    // Sinh bọt CO2
+    window.addEventListener('pointermove', (e) => {
+      if (!camCtrl.isDragging && !camCtrl.isPanning) return;
+      const dx = e.clientX - camCtrl.prevX;
+      const dy = e.clientY - camCtrl.prevY;
+      camCtrl.prevX = e.clientX;
+      camCtrl.prevY = e.clientY;
 
-    bubbleAccumulator += delta * 1200;
+      if (camCtrl.isDragging) {
+        camCtrl.goalSpherical.theta -= dx * 0.008;
+        camCtrl.goalSpherical.phi = Math.max(0.25, Math.min(Math.PI * 0.48, camCtrl.goalSpherical.phi - dy * 0.008));
+      } else if (camCtrl.isPanning) {
+        const panSpeed = 0.005 * camCtrl.goalSpherical.radius * 0.25;
+        const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+        const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+        camCtrl.goalTarget.addScaledVector(right, -dx * panSpeed);
+        camCtrl.goalTarget.addScaledVector(up, dy * panSpeed);
+      }
+    });
 
-    while (bubbleAccumulator >= 1) {
+    window.addEventListener('pointerup', (e) => {
+      const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (moved < 5 && e.button === 0 && state.mode === 'apparatus') {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(stopcockHitTargets, true);
+        if (hits.length > 0) {
+          toggleStopcock();
+        }
+      }
+      camCtrl.isDragging = false;
+      camCtrl.isPanning = false;
+    });
 
-        createBubble();
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
-        bubbleAccumulator--;
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camCtrl.goalSpherical.radius = Math.max(2.0, Math.min(13.0, camCtrl.goalSpherical.radius + e.deltaY * 0.004));
+    }, { passive: false });
 
+    // =========================================================
+    // 3. PROCEDURAL TEXTURES (GRANITE BENCH & GRADUATED CYLINDER)
+    // =========================================================
+    function createGraniteTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#8b8e94';
+      ctx.fillRect(0, 0, 512, 512);
+      const colors = ['#4b5563', '#d1d5db', '#1f2937', '#9ca3af', '#e5e7eb'];
+      for (let i = 0; i < 6500; i++) {
+        ctx.fillStyle = colors[i % colors.length];
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = 0.8 + Math.random() * 2.2;
+        ctx.fillRect(x, y, r, r);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+      return tex;
     }
 
-    // Lưu dữ liệu đồ thị
-
-    if (
-        history.length === 0 ||
-        elapsed - history[history.length - 1][0] >= 0.2
-    ) {
-
-        history.push([
-            elapsed,
-            producedCO2 * 24000
-        ]);
-
-    }
-
-    // Kiểm tra chất giới hạn
-
-    if (remainingCa <= 0.0000001) {
-
-        remainingCa = 0;
-
-        finished = true;
-
-    }
-
-    if (remainingH <= 0.0000001) {
-
-        remainingH = 0;
-
-        finished = true;
-
-    }
-
-    if (finished) {
-
-        running = false;
-
-    }
-
-    updateUI();
-
-    updatePhase();
-
-}
-
-
-// =====================================
-// 13. CẬP NHẬT TRẠNG THÁI
-// =====================================
-
-function updatePhase() {
-
-    const before = elapsed === 0;
-
-    const after = finished;
-
-    document.getElementById("before")
-        .classList.toggle("active", before);
-
-    document.getElementById("during")
-        .classList.toggle("active", !before && !after);
-
-    document.getElementById("after")
-        .classList.toggle("active", after);
-
-    const progress = initialCa > 0
-        ? (1 - remainingCa / initialCa) * 100
-        : 0;
-
-    document.getElementById("progressBar")
-        .style.width = progress.toFixed(2) + "%";
-
-    let state = "";
-
-    if (before) {
-
-        state = "TRƯỚC PHẢN ỨNG";
-
-        phaseText.textContent =
-            "Đá vôi nguyên vẹn - chưa xuất hiện CO₂";
-
-        status.textContent =
-            "Sẵn sàng bắt đầu thí nghiệm";
-
-    }
-
-    else if (!after) {
-
-        state = "ĐANG PHẢN ỨNG";
-
-        phaseText.textContent =
-            "Đá vôi đang nhỏ dần - CO₂ liên tục thoát ra";
-
-        status.textContent =
-            "Phản ứng hóa học đang diễn ra";
-
-    }
-
-    else {
-
-        state = "SAU PHẢN ỨNG";
-
-        phaseText.textContent =
-            remainingCa < 0.000001
-            ? "CaCO₃ đã phản ứng hết"
-            : "HCl đã phản ứng hết - CaCO₃ còn dư";
-
-        status.textContent =
-            "Phản ứng kết thúc - chất giới hạn đã hết";
-
-    }
-
-    stateTag.textContent = state;
-
-}
-
-
-// =====================================
-// 14. CẬP NHẬT THÔNG SỐ
-// =====================================
-
-function updateUI() {
-
-    const p = parameters();
-
-    massValue.textContent = p.mass + " g";
-
-    concValue.textContent = p.concentration.toFixed(1) + " M";
-
-    volValue.textContent = Math.round(p.volume * 1000) + " ml";
-
-    tempValue.textContent = p.temperature + " °C";
-
-    remaining.textContent =
-        (remainingCa * MOLAR_MASS).toFixed(2) + " g";
-
-    acid.textContent =
-        remainingH.toFixed(3) + " mol";
-
-    gas.textContent =
-        Math.round(producedCO2 * 24000) + " ml";
-
-    time.textContent =
-        elapsed.toFixed(1) + " s";
-
-    drawChart();
-
-}
-
-
-// =====================================
-// 15. ĐỒ THỊ CO2
-// =====================================
-
-function drawChart() {
-
-    const chart = document.getElementById("chart");
-
-    const ctx = chart.getContext("2d");
-
-    const w = chart.width;
-
-    const h = chart.height;
-
-    ctx.clearRect(0, 0, w, h);
-
-    ctx.strokeStyle = "#29415b";
-
-    ctx.lineWidth = 1;
-
-    for (let i = 1; i < 5; i++) {
-
+    function createCylinderScaleTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 1024;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 512, 1024);
+
+      // Draw graduation lines (inverted cylinder: 0 mL at top closed end, 100 mL near open bottom)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.textAlign = 'left';
+
+      const topY = 90;
+      const botY = 930;
+      for (let ml = 0; ml <= 100; ml += 2) {
+        const t = ml / 100;
+        const y = topY + t * (botY - topY);
+        const isMajor = ml % 10 === 0;
+        const isMid = ml % 5 === 0;
+        ctx.lineWidth = isMajor ? 3.5 : 1.8;
+        const len = isMajor ? 95 : (isMid ? 65 : 40);
         ctx.beginPath();
-
-        ctx.moveTo(0, h * i / 5);
-
-        ctx.lineTo(w, h * i / 5);
-
+        ctx.moveTo(160, y);
+        ctx.lineTo(160 + len, y);
         ctx.stroke();
 
+        if (isMajor && ml > 0) {
+          ctx.fillText(String(ml), 265, y + 9);
+        }
+      }
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText('100 mL', 165, 58);
+
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
     }
 
-    if (history.length < 2) return;
+    // =========================================================
+    // 4. BUILD APPARATUS 3D GROUP
+    // =========================================================
+    const apparatusGroup = new THREE.Group();
+    scene.add(apparatusGroup);
 
-    const maxX = Math.max(
-        10,
-        history[history.length - 1][0]
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.08,
+      metalness: 0.05,
+      reflectivity: 0.9,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+
+    const metalMat = new THREE.MeshStandardMaterial({
+      color: 0xb0b7c3,
+      metalness: 0.85,
+      roughness: 0.28
+    });
+
+    const ironMat = new THREE.MeshStandardMaterial({
+      color: 0x1e2229,
+      metalness: 0.4,
+      roughness: 0.75
+    });
+
+    const knobMat = new THREE.MeshStandardMaterial({
+      color: 0xe6d7a8,
+      roughness: 0.5,
+      metalness: 0.1
+    });
+
+    const rubberMat = new THREE.MeshStandardMaterial({
+      color: 0xebe3cd,
+      roughness: 0.85,
+      metalness: 0.02
+    });
+
+    // 4.1 Granite Lab Bench
+    const benchGeo = new THREE.BoxGeometry(10, 0.3, 5.5);
+    const benchMat = new THREE.MeshStandardMaterial({
+      map: createGraniteTexture(),
+      roughness: 0.65,
+      metalness: 0.08
+    });
+    const bench = new THREE.Mesh(benchGeo, benchMat);
+    bench.position.set(0.4, -0.15, 0);
+    bench.receiveShadow = true;
+    apparatusGroup.add(bench);
+
+    // 4.2 Iron Retort Stand (Giá thí nghiệm)
+    const standGroup = new THREE.Group();
+    apparatusGroup.add(standGroup);
+
+    const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 1.0), ironMat);
+    baseMesh.position.set(-1.75, 0.07, 0);
+    baseMesh.castShadow = true;
+    baseMesh.receiveShadow = true;
+    standGroup.add(baseMesh);
+
+    const rodMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 4.7, 16), metalMat);
+    rodMesh.position.set(-2.15, 2.4, 0);
+    rodMesh.castShadow = true;
+    standGroup.add(rodMesh);
+
+    // Helper to build a bosshead + arm
+    function createClampAssembly(yPos, armLength, hasRing) {
+      const g = new THREE.Group();
+      g.position.set(-2.15, yPos, 0);
+
+      const boss = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), metalMat);
+      g.add(boss);
+
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), knobMat);
+      knob.rotation.z = Math.PI / 2;
+      knob.position.set(-0.14, 0, 0);
+      g.add(knob);
+
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, armLength, 12), metalMat);
+      arm.rotation.z = Math.PI / 2;
+      arm.position.set(armLength / 2, 0, 0);
+      g.add(arm);
+
+      if (hasRing) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.022, 12, 32), metalMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(armLength, 0, 0);
+        g.add(ring);
+      } else {
+        // Two-prong neck clamp
+        const jaw = new THREE.Mesh(
+          new THREE.TorusGeometry(0.21, 0.028, 10, 24, Math.PI * 1.45),
+          metalMat
+        );
+        jaw.rotation.x = Math.PI / 2;
+        jaw.rotation.z = -Math.PI * 0.22;
+        jaw.position.set(armLength, 0, 0);
+        g.add(jaw);
+      }
+      return g;
+    }
+
+    standGroup.add(createClampAssembly(0.84, 1.05, true));  // Ring cradling bottom of flask
+    standGroup.add(createClampAssembly(1.98, 1.05, false)); // Neck clamp
+
+    // 4.3 Side-Arm Round-Bottom Flask (Bình cầu có nhánh) at x = -1.1
+    const flaskX = -1.1;
+    const flaskGroup = new THREE.Group();
+    flaskGroup.position.set(flaskX, 0, 0);
+    apparatusGroup.add(flaskGroup);
+
+    // Spherical body (center at y=1.35, radius=0.52)
+    const flaskSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.52, 32, 24, 0, Math.PI * 2, 0.38, Math.PI - 0.38),
+      glassMat
     );
+    flaskSphere.position.y = 1.35;
+    flaskGroup.add(flaskSphere);
 
-    const maxY = Math.max(
-        10,
-        ...history.map(point => point[1])
+    // Cylindrical neck
+    const flaskNeck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.19, 0.19, 0.72, 24, 1, true),
+      glassMat
     );
+    flaskNeck.position.y = 2.18;
+    flaskGroup.add(flaskNeck);
 
-    ctx.beginPath();
+    // Side arm nozzle pointing +X
+    const sideArm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.042, 0.32, 16, 1, true),
+      glassMat
+    );
+    sideArm.rotation.z = Math.PI / 2;
+    sideArm.position.set(0.32, 2.18, 0);
+    flaskGroup.add(sideArm);
 
-    history.forEach((point, i) => {
+    // Rubber Stopper (Nút cao su)
+    const stopper = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.21, 0.17, 0.26, 24),
+      rubberMat
+    );
+    stopper.position.y = 2.55;
+    flaskGroup.add(stopper);
 
-        const x = point[0] / maxX * w;
+    // CaCO3 solid bed + chunky marble chips hugging the bottom inner curve of the flask
+    const caco3Group = new THREE.Group();
+    caco3Group.position.y = 1.35; // centered on flaskSphere center (y=1.35, R=0.52)
+    flaskGroup.add(caco3Group);
 
-        const y = h - 10 - point[1] / maxY * (h - 25);
+    const caco3Mat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0x64748b,
+      emissiveIntensity: 0.25,
+      roughness: 0.72
+    });
+    const caco3ChunkMat = new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      emissive: 0x475569,
+      emissiveIntensity: 0.20,
+      roughness: 0.60,
+      flatShading: true
+    });
 
-        if (i === 0) {
+    // Irregular limestone texture: angular fracture faces rather than smooth marble-like pieces.
+    function createLimestoneChunk(size, seed = 0) {
+      const geometry = new THREE.IcosahedronGeometry(size, 1);
+      const positions = geometry.attributes.position;
+      for (let v = 0; v < positions.count; v++) {
+        const x = positions.getX(v);
+        const y = positions.getY(v);
+        const z = positions.getZ(v);
+        const wobble = 0.78 + 0.22 * (0.5 + 0.5 * Math.sin((v + 1) * 8.71 + seed * 2.17));
+        positions.setXYZ(
+          v,
+          x * wobble * (1.05 + 0.08 * Math.sin(seed + 1)),
+          y * wobble * (0.78 + 0.10 * Math.cos(seed + 2)),
+          z * wobble * (0.92 + 0.09 * Math.sin(seed + 3))
+        );
+      }
+      geometry.computeVertexNormals();
+      const mesh = new THREE.Mesh(
+        geometry,
+        seed % 4 === 0 ? caco3Mat : caco3ChunkMat
+      );
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
 
-            ctx.moveTo(x, y);
+    // Rough broken-limestone bed following the curved bottom of the flask.
+    const innerR = 0.485;
+    for (let i = 0; i < 13; i++) {
+      const ang = i * 2.39996;
+      const rad = Math.sqrt((i + 0.25) / 13) * 0.30;
+      const chunk = createLimestoneChunk(0.105 + (i % 3) * 0.018, i + 20);
+      chunk.scale.set(1.25, 0.72, 1.05);
+      chunk.position.set(
+        Math.cos(ang) * rad,
+        -0.34 + rad * 0.25 + (i % 2) * 0.018,
+        Math.sin(ang) * rad
+      );
+      chunk.rotation.set(i * 0.43, i * 1.17, i * 0.61);
+      caco3Group.add(chunk);
+    }
 
+    // 48 irregular CaCO3 fragments arranged in two shallow layers.
+    const topY = -Math.cos(Math.PI * 0.36) * innerR;
+    for (let i = 0; i < 48; i++) {
+      const layer = i < 28 ? 0 : 1;
+      const ang = (i * 2.39996) % (Math.PI * 2);
+      const maxR = layer === 0 ? 0.41 : 0.30;
+      const rad = Math.sqrt((i % 28) / 28) * maxR;
+      const sz = 0.048 + (i % 4) * 0.015;
+      const chip = createLimestoneChunk(sz, i);
+      chip.scale.set(1.15, 0.78, 1.0);
+      chip.position.set(
+        Math.cos(ang) * rad,
+        topY + (layer === 0 ? 0.015 : 0.055) + (i % 3) * 0.01,
+        Math.sin(ang) * rad
+      );
+      chip.rotation.set(i * 0.8, i * 1.3, i * 0.5);
+      caco3Group.add(chip);
+    }
+
+    // White foam/splash flecks clinging to the inner glass wall above CaCO3 (like reference image)
+    const splashGroup = new THREE.Group();
+    splashGroup.position.y = 1.35;
+    flaskGroup.add(splashGroup);
+    const splashMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.75
+    });
+    for (let i = 0; i < 24; i++) {
+      const ang = (i * 1.9) % (Math.PI * 2);
+      const elev = -0.15 + (i % 5) * 0.085; // middle band of flask
+      const rAtElev = Math.sqrt(Math.max(0.05, 0.49 * 0.49 - elev * elev));
+      const fleck = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.014 + (i % 3) * 0.008, 0),
+        splashMat
+      );
+      fleck.scale.set(1.3, 0.7, 0.5);
+      fleck.position.set(Math.cos(ang) * rAtElev, elev, Math.sin(ang) * rAtElev);
+      fleck.lookAt(0, elev, 0);
+      splashGroup.add(fleck);
+    }
+    splashGroup.visible = false;
+
+    // Liquid HCl/CaCl2 inside flask (starts tiny, rises as HCl drips)
+    const flaskLiquidMat = new THREE.MeshPhysicalMaterial({
+      color: 0xbae6fd,
+      transparent: true,
+      opacity: 0.30,
+      roughness: 0.12,
+      depthWrite: false
+    });
+    const flaskLiquid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.33, 0.28, 28),
+      flaskLiquidMat
+    );
+    flaskLiquid.position.y = 0.98;
+    flaskLiquid.scale.set(1, 0.01, 1);
+    flaskLiquid.visible = false;
+    flaskGroup.add(flaskLiquid);
+
+    // Effervescent white CO2 foam layer on liquid surface
+    const foamMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      emissive: 0x94a3b8,
+      emissiveIntensity: 0.25,
+      transparent: true,
+      opacity: 0.78,
+      roughness: 0.95
+    });
+    const foamLayer = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.43, 0.43, 0.045, 28),
+      foamMat
+    );
+    foamLayer.visible = false;
+    flaskGroup.add(foamLayer);
+
+    // 4.4 Separatory / Dropping Funnel (Phễu nhỏ giọt)
+    const funnelGroup = new THREE.Group();
+    funnelGroup.position.set(flaskX, 2.55, 0);
+    apparatusGroup.add(funnelGroup);
+
+    // Stem going through stopper into flask
+    const funnelStem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.036, 0.032, 1.05, 16, 1, true),
+      glassMat
+    );
+    funnelStem.position.y = 0.18;
+    funnelGroup.add(funnelStem);
+
+    // Pear/Bulb reservoir (using LatheGeometry)
+    const bulbPoints = [
+      new THREE.Vector2(0.036, 0.72),
+      new THREE.Vector2(0.18, 0.88),
+      new THREE.Vector2(0.34, 1.12),
+      new THREE.Vector2(0.35, 1.32),
+      new THREE.Vector2(0.22, 1.56),
+      new THREE.Vector2(0.10, 1.68),
+      new THREE.Vector2(0.10, 1.82)
+    ];
+    const funnelBulb = new THREE.Mesh(new THREE.LatheGeometry(bulbPoints, 32), glassMat);
+    funnelGroup.add(funnelBulb);
+
+    // Top glass stopper
+    const topStopper = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.085, 0.16, 20),
+      glassMat
+    );
+    topStopper.position.y = 1.86;
+    funnelGroup.add(topStopper);
+
+    // Liquid HCl inside funnel
+    const hclLiquidMat = new THREE.MeshPhysicalMaterial({
+      color: 0xbae6fd,
+      transparent: true,
+      opacity: 0.48,
+      roughness: 0.1
+    });
+    const funnelLiquid = new THREE.Mesh(
+      new THREE.SphereGeometry(0.31, 24, 20),
+      hclLiquidMat
+    );
+    funnelLiquid.scale.set(1, 1.1, 1);
+    funnelLiquid.position.y = 1.18;
+    funnelGroup.add(funnelLiquid);
+
+    // Stopcock (Khóa phễu) - clickable!
+    const stopcockHitTargets = [];
+    const stopcockPivot = new THREE.Group();
+    stopcockPivot.position.set(0, 0.68, 0);
+    funnelGroup.add(stopcockPivot);
+
+    const stopcockHousing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.065, 0.065, 0.18, 16),
+      glassMat
+    );
+    stopcockHousing.rotation.x = Math.PI / 2;
+    funnelGroup.add(stopcockHousing);
+
+    const stopcockHandle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.055, 0.055),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.2 })
+    );
+    stopcockHandle.position.z = 0.09;
+    stopcockPivot.add(stopcockHandle);
+    stopcockHitTargets.push(stopcockHandle, stopcockHousing);
+
+    // Falling HCl droplet
+    const droplet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.025, 12, 12),
+      new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 })
+    );
+    droplet.position.set(flaskX, 2.25, 0);
+    droplet.visible = false;
+    apparatusGroup.add(droplet);
+
+    // 4.5 Yellow Rubber Delivery Tube (Ống dẫn khí màu vàng)
+    const tubeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(flaskX + 0.46, 2.18, 0),
+      new THREE.Vector3(flaskX + 1.05, 2.25, 0.04),
+      new THREE.Vector3(0.75, 2.10, 0.08),
+      new THREE.Vector3(1.55, 1.35, 0.06),
+      new THREE.Vector3(1.88, 0.48, 0.02),
+      new THREE.Vector3(2.12, 0.32, 0.0),
+      new THREE.Vector3(2.20, 0.44, 0.0)
+    ]);
+    const yellowTubeGeo = new THREE.TubeGeometry(tubeCurve, 64, 0.036, 12, false);
+    const yellowTubeMat = new THREE.MeshStandardMaterial({
+      color: 0xeab308,
+      roughness: 0.45,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.80
+    });
+    const yellowTube = new THREE.Mesh(yellowTubeGeo, yellowTubeMat);
+    yellowTube.castShadow = true;
+    apparatusGroup.add(yellowTube);
+
+    // 4.6 Glass Water Trough (Chậu thủy tinh đựng nước) at x = 2.25
+    const troughX = 2.25;
+    const troughGroup = new THREE.Group();
+    troughGroup.position.set(troughX, 0, 0);
+    apparatusGroup.add(troughGroup);
+
+    const troughGlass = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 0.95, 0.92, 40, 1, true),
+      glassMat
+    );
+    troughGlass.position.y = 0.46;
+    troughGroup.add(troughGlass);
+
+    const troughBottom = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 0.95, 0.03, 40),
+      glassMat
+    );
+    troughBottom.position.y = 0.015;
+    troughGroup.add(troughBottom);
+
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x93c5fd,
+      transparent: true,
+      opacity: 0.34,
+      roughness: 0.08,
+      depthWrite: false
+    });
+    const troughWater = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.92, 0.92, 0.62, 40),
+      waterMat
+    );
+    troughWater.position.y = 0.32;
+    troughGroup.add(troughWater);
+
+    // 4.7 Inverted 100 mL Graduated Cylinder (Ống đong úp ngược)
+    const cylPivot = new THREE.Group();
+    cylPivot.position.set(troughX + 0.05, 0.34, 0);
+    cylPivot.rotation.z = -0.22; // Slightly tilted just like in the lab photos!
+    apparatusGroup.add(cylPivot);
+
+    const cylRadius = 0.155;
+    const cylHeight = 1.65;
+
+    // Cylinder glass wall
+    const cylGlass = new THREE.Mesh(
+      new THREE.CylinderGeometry(cylRadius, cylRadius, cylHeight, 28, 1, true),
+      glassMat
+    );
+    cylGlass.position.y = cylHeight / 2;
+    cylPivot.add(cylGlass);
+
+    // Graduation markings overlay cylinder
+    const scaleMat = new THREE.MeshBasicMaterial({
+      map: createCylinderScaleTexture(),
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const cylScale = new THREE.Mesh(
+      new THREE.CylinderGeometry(cylRadius + 0.003, cylRadius + 0.003, cylHeight, 28, 1, true),
+      scaleMat
+    );
+    cylScale.position.y = cylHeight / 2;
+    cylScale.rotation.y = -Math.PI * 0.45;
+    cylPivot.add(cylScale);
+
+    // Blue hexagonal/round base at the TOP (since cylinder is inverted!)
+    const blueBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.06, 6),
+      new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 })
+    );
+    blueBase.position.y = cylHeight + 0.03;
+    cylPivot.add(blueBase);
+
+    // Water column inside inverted cylinder (initially full up to top, drops as CO2 enters)
+    const cylWaterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x60a5fa,
+      transparent: true,
+      opacity: 0.48,
+      roughness: 0.1
+    });
+    const cylWater = new THREE.Mesh(
+      new THREE.CylinderGeometry(cylRadius - 0.012, cylRadius - 0.012, cylHeight - 0.08, 24),
+      cylWaterMat
+    );
+    cylWater.position.y = (cylHeight - 0.08) / 2;
+    cylPivot.add(cylWater);
+
+    // Gas pocket highlight at top of cylinder + meniscus ring
+    const cylGasMat = new THREE.MeshBasicMaterial({
+      color: 0xbae6fd,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false
+    });
+    const cylGas = new THREE.Mesh(
+      new THREE.CylinderGeometry(cylRadius - 0.01, cylRadius - 0.01, 0.01, 24),
+      cylGasMat
+    );
+    cylGas.visible = false;
+    cylPivot.add(cylGas);
+
+    const cylMeniscus = new THREE.Mesh(
+      new THREE.TorusGeometry(cylRadius - 0.012, 0.009, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 })
+    );
+    cylMeniscus.rotation.x = Math.PI / 2;
+    cylMeniscus.position.y = cylHeight - 0.08;
+    cylPivot.add(cylMeniscus);
+
+    // 4.8 Beaker (Cốc thủy tinh) nearby on the bench
+    const beaker = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.30, 0.72, 24, 1, true),
+      glassMat
+    );
+    beaker.position.set(0.25, 0.36, -0.95);
+    apparatusGroup.add(beaker);
+
+    // 4.9 Enhanced CO2 Bubble Particle Pools (Flask + Delivery Tube + Cylinder)
+    const flaskBubbles = [];
+    const tubeBubbles = [];
+    const cylBubbles = [];
+    const bubbleGeo = new THREE.SphereGeometry(0.028, 10, 10);
+    const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.90 });
+    const tubeBubbleMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.95 });
+
+    for (let i = 0; i < 90; i++) {
+      const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+      const sc = 0.65 + Math.random() * 1.15;
+      b.scale.set(sc, sc, sc);
+      b.visible = false;
+      apparatusGroup.add(b);
+      flaskBubbles.push({
+        mesh: b,
+        t: Math.random(),
+        speedMul: 0.85 + Math.random() * 0.7,
+        xOff: (Math.random() - 0.5) * 0.50,
+        zOff: (Math.random() - 0.5) * 0.50
+      });
+    }
+    for (let i = 0; i < 18; i++) {
+      const b = new THREE.Mesh(bubbleGeo, tubeBubbleMat);
+      b.scale.set(1.05, 1.05, 1.05);
+      b.visible = false;
+      apparatusGroup.add(b);
+      tubeBubbles.push({ mesh: b, t: i / 18 });
+    }
+    for (let i = 0; i < 55; i++) {
+      const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+      const sc = 0.75 + Math.random() * 1.1;
+      b.scale.set(sc, sc, sc);
+      b.visible = false;
+      cylPivot.add(b);
+      cylBubbles.push({
+        mesh: b,
+        t: Math.random(),
+        speedMul: 0.8 + Math.random() * 0.65,
+        xOff: (Math.random() - 0.5) * 0.16,
+        zOff: (Math.random() - 0.5) * 0.16
+      });
+    }
+
+    // =========================================================
+    // 5. MOLECULE 3D VIEW GROUP (CaCO3 + 2HCl -> CaCl2 + CO2 + H2O)
+    // =========================================================
+    const moleculeGroup = new THREE.Group();
+    moleculeGroup.visible = false;
+    scene.add(moleculeGroup);
+
+    function createAtom(radius, color) {
+      return new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 24, 20),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0.15 })
+      );
+    }
+
+    function createBond(p1, p2) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      const cyl = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, len, 10),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 })
+      );
+      cyl.position.copy(p1).addScaledVector(dir, 0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return cyl;
+    }
+
+    // Build CaCO3 as a small calcite-like ionic crystal cluster.
+    // Carbonate groups stay trigonal-planar; Ca2+ ions occupy the spaces between them.
+    const molCaCO3 = new THREE.Group();
+    molCaCO3.position.set(-2.2, 1.5, 0);
+
+    function addCarbonateUnit(parent, x, y, z, tilt = 0) {
+      const unit = new THREE.Group();
+      unit.position.set(x, y, z);
+      unit.rotation.set(tilt * 0.55, tilt, tilt * 0.3);
+
+      const carbon = createAtom(0.17, 0x475569);
+      unit.add(carbon);
+
+      for (let i = 0; i < 3; i++) {
+        const angle = (i / 3) * Math.PI * 2;
+        const oxygen = createAtom(0.145, 0xef4444);
+        oxygen.position.set(
+          Math.cos(angle) * 0.34,
+          Math.sin(angle) * 0.34,
+          0
+        );
+        unit.add(oxygen);
+        unit.add(createBond(new THREE.Vector3(0, 0, 0), oxygen.position));
+      }
+      parent.add(unit);
+    }
+
+    const calciumSites = [
+      [-0.58, 0.28, 0.20],
+      [0.55, -0.20, 0.12],
+      [0.05, 0.62, -0.42]
+    ];
+    calciumSites.forEach(([x, y, z]) => {
+      const calcium = createAtom(0.235, 0x34d399);
+      calcium.position.set(x, y, z);
+      molCaCO3.add(calcium);
+    });
+
+    addCarbonateUnit(molCaCO3, -0.18, -0.38, -0.18, 0.15);
+    addCarbonateUnit(molCaCO3, 0.48, 0.38, 0.35, 1.05);
+    addCarbonateUnit(molCaCO3, -0.58, -0.48, 0.48, -0.72);
+    moleculeGroup.add(molCaCO3);
+
+    // Build 2 HCl molecules
+    function makeHCl(x, y, z) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      const h = createAtom(0.18, 0xffffff); h.position.set(-0.28, 0, 0);
+      const cl = createAtom(0.32, 0xa3e635); cl.position.set(0.28, 0, 0);
+      g.add(h, cl, createBond(h.position, cl.position));
+      return g;
+    }
+    const molHCl1 = makeHCl(-0.45, 2.25, 0.2);
+    const molHCl2 = makeHCl(-0.45, 0.85, -0.2);
+    moleculeGroup.add(molHCl1, molHCl2);
+
+    // Build Products (CO2, H2O, CaCl2) on the right
+    const molCO2 = new THREE.Group();
+    molCO2.position.set(1.9, 2.45, 0);
+    const c2 = createAtom(0.26, 0x475569);
+    const o4 = createAtom(0.24, 0xef4444); o4.position.set(-0.62, 0, 0);
+    const o5 = createAtom(0.24, 0xef4444); o5.position.set(0.62, 0, 0);
+    molCO2.add(c2, o4, o5, createBond(c2.position, o4.position), createBond(c2.position, o5.position));
+    moleculeGroup.add(molCO2);
+
+    const molH2O = new THREE.Group();
+    molH2O.position.set(1.9, 1.45, 0.3);
+    const o6 = createAtom(0.25, 0xef4444);
+    const h1 = createAtom(0.17, 0xffffff); h1.position.set(-0.36, -0.28, 0);
+    const h2 = createAtom(0.17, 0xffffff); h2.position.set(0.36, -0.28, 0);
+    molH2O.add(o6, h1, h2, createBond(o6.position, h1.position), createBond(o6.position, h2.position));
+    moleculeGroup.add(molH2O);
+
+    const molCaCl2 = new THREE.Group();
+    molCaCl2.position.set(1.9, 0.55, -0.2);
+    const ca2 = createAtom(0.34, 0x34d399);
+    const cl1 = createAtom(0.30, 0xa3e635); cl1.position.set(-0.72, 0, 0);
+    const cl2 = createAtom(0.30, 0xa3e635); cl2.position.set(0.72, 0, 0);
+    molCaCl2.add(ca2, cl1, cl2, createBond(ca2.position, cl1.position), createBond(ca2.position, cl2.position));
+    moleculeGroup.add(molCaCl2);
+
+    // =========================================================
+    // 6. 3D LABELS OVERLAY
+    // =========================================================
+    const labelsLayer = document.getElementById('labels-layer');
+    const LABELS_DATA = [
+      { text: 'Phễu nhỏ giọt (dd HCl)', pos: new THREE.Vector3(flaskX, 3.85, 0) },
+      { text: 'Khóa phễu (Nhấp để mở/đóng)', pos: new THREE.Vector3(flaskX, 3.23, 0.15) },
+      { text: 'Bình cầu có nhánh (CaCO₃)', pos: new THREE.Vector3(flaskX, 1.35, 0.4) },
+      { text: 'Ống dẫn khí cao su', pos: new THREE.Vector3(0.75, 2.25, 0.08) },
+      { text: 'Chậu thủy tinh (Nước)', pos: new THREE.Vector3(troughX - 0.7, 0.65, 0.6) },
+      { text: 'Ống đong 100 mL thu CO₂', pos: new THREE.Vector3(troughX + 0.35, 1.85, 0) }
+    ];
+
+    const labelEls = LABELS_DATA.map((item) => {
+      const div = document.createElement('div');
+      div.className = 'label-3d';
+      div.innerHTML = `<div class="label-badge">${item.text}</div><div class="label-dot"></div>`;
+      labelsLayer.appendChild(div);
+      return { el: div, pos: item.pos };
+    });
+
+    function updateLabels() {
+      const show = state.showLabels && state.mode === 'apparatus';
+      labelsLayer.style.display = show ? 'block' : 'none';
+      if (!show) return;
+
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      labelEls.forEach(({ el, pos }) => {
+        const v = pos.clone().project(camera);
+        if (v.z > 1) {
+          el.style.opacity = '0';
+          return;
+        }
+        el.style.opacity = '1';
+        el.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
+        el.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
+      });
+    }
+
+    // =========================================================
+    // 7. UI CONTROLS & EVENT BINDINGS
+    // =========================================================
+    const btnStopcock = document.getElementById('btn-stopcock');
+    const stopcockBtnLabel = document.getElementById('stopcock-btn-label');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+
+    function updateStopcockUI() {
+      if (state.reactionDone) {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        statusText.textContent = 'Phản ứng hoàn tất';
+      } else if (state.stopcockOpen) {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        statusText.textContent = 'Đang nhỏ giọt HCl & thu khí CO₂...';
+      } else {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+        statusText.textContent = 'Khóa phễu đang đóng';
+      }
+
+      if (state.stopcockOpen) {
+        btnStopcock.className = 'w-full py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg bg-amber-500 hover:bg-amber-400 text-slate-950';
+        stopcockBtnLabel.textContent = 'Đóng khóa phễu HCl';
+      } else {
+        btnStopcock.className = 'w-full py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950';
+        stopcockBtnLabel.textContent = 'Mở khóa phễu nhỏ giọt HCl';
+      }
+    }
+
+    function toggleStopcock() {
+      state.stopcockOpen = !state.stopcockOpen;
+      updateStopcockUI();
+    }
+
+    function resetSimulation() {
+      state.stopcockOpen = false;
+      state.hclAddedRatio = 0;
+      state.co2VolML = 0;
+      state.reactionDone = false;
+      computeStoichiometry();
+      updateStopcockUI();
+      updateReadouts();
+    }
+
+    btnStopcock.addEventListener('click', toggleStopcock);
+    document.getElementById('btn-reset').addEventListener('click', resetSimulation);
+
+    document.getElementById('slider-caco3').addEventListener('input', (e) => {
+      state.caco3MassG = parseFloat(e.target.value);
+      document.getElementById('val-caco3').textContent = state.caco3MassG.toFixed(2) + ' g';
+      resetSimulation();
+    });
+
+    document.getElementById('slider-hcl').addEventListener('input', (e) => {
+      state.hclMolarity = parseFloat(e.target.value);
+      document.getElementById('val-hcl').textContent = state.hclMolarity.toFixed(1) + ' M';
+      resetSimulation();
+    });
+
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      state.speed = parseFloat(e.target.value);
+      document.getElementById('val-speed').textContent = state.speed.toFixed(1) + 'x';
+    });
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+    });
+
+    document.getElementById('btn-toggle-labels').addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      updateLabels();
+    });
+
+    const btnApp = document.getElementById('btn-mode-apparatus');
+    const btnMol = document.getElementById('btn-mode-molecule');
+    const molLegend = document.getElementById('molecule-legend');
+    const camBar = document.getElementById('camera-bar');
+
+    btnApp.addEventListener('click', () => {
+      state.mode = 'apparatus';
+      apparatusGroup.visible = true;
+      moleculeGroup.visible = false;
+      molLegend.classList.add('hidden');
+      camBar.classList.remove('hidden');
+      btnApp.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition';
+      btnMol.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition';
+      setCameraPreset('overview');
+    });
+
+    btnMol.addEventListener('click', () => {
+      state.mode = 'molecule';
+      apparatusGroup.visible = false;
+      moleculeGroup.visible = true;
+      molLegend.classList.remove('hidden');
+      camBar.classList.add('hidden');
+      btnMol.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition';
+      btnApp.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition';
+      camCtrl.goalTarget.set(0, 1.5, 0);
+      camCtrl.goalSpherical.set(6.2, 1.35, 0.05);
+    });
+
+    function updateReadouts() {
+      const volL = state.co2VolML / 1000;
+      const mol = volL / MOLAR_VOL_STP_25;
+      const pct = state.maxCo2ML > 0 ? Math.min(100, (state.co2VolML / state.maxCo2ML) * 100) : 0;
+
+      document.getElementById('readout-vol-ml').textContent = state.co2VolML.toFixed(1) + ' mL';
+      document.getElementById('readout-vol-l').textContent = volL.toFixed(4) + ' L';
+      document.getElementById('readout-mol-co2').textContent = mol.toFixed(4);
+      document.getElementById('readout-progress').textContent = Math.round(pct) + '%';
+      document.getElementById('progress-bar').style.width = pct.toFixed(1) + '%';
+    }
+
+    // =========================================================
+    // 8. ANIMATION & PHYSICS LOOP
+    // =========================================================
+    const clock = new THREE.Clock();
+    let dropPhase = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Smooth camera interpolation
+      camCtrl.target.lerp(camCtrl.goalTarget, 0.1);
+      camCtrl.spherical.radius += (camCtrl.goalSpherical.radius - camCtrl.spherical.radius) * 0.1;
+      camCtrl.spherical.phi += (camCtrl.goalSpherical.phi - camCtrl.spherical.phi) * 0.1;
+      camCtrl.spherical.theta += (camCtrl.goalSpherical.theta - camCtrl.spherical.theta) * 0.1;
+
+      camera.position.setFromSpherical(camCtrl.spherical).add(camCtrl.target);
+      camera.lookAt(camCtrl.target);
+
+      // Stopcock visual rotation (0 = closed horizontal, Math.PI/2 = open vertical)
+      const targetRot = state.stopcockOpen ? Math.PI / 2 : 0;
+      stopcockPivot.rotation.z += (targetRot - stopcockPivot.rotation.z) * 0.18;
+
+      // Reaction progression
+      const isDripping = state.stopcockOpen && state.hclAddedRatio < 1;
+      if (isDripping) {
+        state.hclAddedRatio = Math.min(1, state.hclAddedRatio + dt * 0.09 * state.speed);
+        // Compute current CO2 based on HCl added so far
+        const nCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
+        const nHClAdded = state.hclMolarity * HCL_VOL_L * state.hclAddedRatio;
+        const currentCo2Mol = Math.min(nCaCO3, nHClAdded / 2);
+        state.co2VolML = currentCo2Mol * MOLAR_VOL_STP_25 * 1000;
+
+        if (state.hclAddedRatio >= 1 || state.co2VolML >= state.maxCo2ML - 0.05) {
+          if (state.hclAddedRatio >= 1) {
+            state.reactionDone = true;
+            updateStopcockUI();
+          }
+        }
+      }
+
+      const progressRatio = state.maxCo2ML > 0 ? Math.min(1, state.co2VolML / state.maxCo2ML) : 0;
+      const isReactingNow = isDripping && state.co2VolML < state.maxCo2ML - 0.02;
+
+      // Update funnel liquid level
+      const remFunnel = Math.max(0.05, 1 - state.hclAddedRatio);
+      funnelLiquid.visible = state.hclAddedRatio < 0.98;
+      funnelLiquid.scale.set(remFunnel, remFunnel * 1.1, remFunnel);
+      funnelLiquid.position.y = 0.85 + remFunnel * 0.33;
+
+      // Update falling droplet
+      if (isDripping) {
+        droplet.visible = true;
+        dropPhase = (dropPhase + dt * 2.4 * state.speed) % 1;
+        droplet.position.y = 2.45 - dropPhase * 1.45;
+      } else {
+        droplet.visible = false;
+      }
+
+      // Update flask liquid & CaCO3 solid pile
+      let liqTopY = 0.92;
+      if (state.hclAddedRatio > 0.01) {
+        flaskLiquid.visible = true;
+        const liqScaleY = 0.15 + state.hclAddedRatio * 1.25;
+        flaskLiquid.scale.set(1, liqScaleY, 1);
+        flaskLiquid.position.y = 0.86 + (0.28 * liqScaleY) / 2;
+        liqTopY = 0.86 + 0.28 * liqScaleY;
+      } else {
+        flaskLiquid.visible = false;
+      }
+
+      // Effervescent foam layer on top of reacting liquid
+      if (isReactingNow) {
+        foamLayer.visible = true;
+        foamLayer.position.y = liqTopY + 0.015;
+        const pulse = 0.96 + Math.sin(elapsed * 9.0) * 0.06;
+        foamLayer.scale.set(pulse, 1 + Math.sin(elapsed * 12.0) * 0.25, pulse);
+      } else {
+        foamLayer.visible = false;
+      }
+
+      // Shrink CaCO3 pile & granules based on initial mass & reacted fraction
+      const nCaCO3Total = state.caco3MassG / MOLAR_MASS_CACO3;
+      const nReacted = (state.co2VolML / 1000) / MOLAR_VOL_STP_25;
+      const caRemain = Math.max(0.03, 1 - nReacted / Math.max(nCaCO3Total, 1e-6));
+      const massScale = 0.85 + (state.caco3MassG / 0.40) * 0.16;
+      const sXZ = massScale * (0.45 + 0.55 * Math.cbrt(caRemain));
+      const sY = massScale * (0.35 + 0.65 * Math.pow(caRemain, 0.7));
+      caco3Group.scale.set(sXZ, sY, sXZ);
+      // Keep bottom of bed anchored at bottom of flask (y = 1.35 - 0.485)
+      caco3Group.position.y = 1.35 - 0.485 * (1 - sY);
+      splashGroup.visible = state.hclAddedRatio > 0.02;
+
+      // Update water & gas inside inverted 100 mL graduated cylinder
+      const gasFraction = Math.min(0.95, state.co2VolML / 100); // 100 mL max scale
+      const usableH = cylHeight - 0.12;
+      const waterH = Math.max(0.08, usableH * (1 - gasFraction));
+      cylWater.scale.y = waterH / (cylHeight - 0.08);
+      cylWater.position.y = waterH / 2;
+      cylMeniscus.position.y = waterH;
+
+      if (gasFraction > 0.01) {
+        cylGas.visible = true;
+        const gasH = usableH * gasFraction;
+        cylGas.scale.y = gasH / 0.01;
+        cylGas.position.y = waterH + gasH / 2;
+      } else {
+        cylGas.visible = false;
+      }
+
+      // Animate Vigorous Flask Effervescence Bubbles (rising from CaCO3 into neck)
+      flaskBubbles.forEach((b) => {
+        if (isReactingNow) {
+          b.mesh.visible = true;
+          b.t = (b.t + dt * 1.9 * b.speedMul * state.speed) % 1;
+          const swirl = Math.sin(b.t * 8 + elapsed * 4) * 0.03;
+          b.mesh.position.set(
+            flaskX + b.xOff * (1 - b.t * 0.55) + swirl,
+            0.92 + b.t * 0.85,
+            b.zOff * (1 - b.t * 0.55)
+          );
         } else {
-
-            ctx.lineTo(x, y);
-
+          b.mesh.visible = false;
         }
+      });
 
+      // Animate CO2 Gas Pulses traveling along Yellow Delivery Tube
+      tubeBubbles.forEach((b) => {
+        if (isReactingNow) {
+          b.mesh.visible = true;
+          b.t = (b.t + dt * 0.85 * state.speed) % 1;
+          const pt = tubeCurve.getPointAt(b.t);
+          b.mesh.position.copy(pt);
+        } else {
+          b.mesh.visible = false;
+        }
+      });
+
+      // Animate Vigorous Cylinder Rising Gas Bubbles
+      cylBubbles.forEach((b) => {
+        if (isReactingNow) {
+          b.mesh.visible = true;
+          b.t = (b.t + dt * 1.65 * b.speedMul * state.speed) % 1;
+          const wobble = Math.sin(b.t * 10 + elapsed * 5) * 0.02;
+          b.mesh.position.set(
+            b.xOff + wobble,
+            0.08 + b.t * Math.max(0.1, waterH - 0.10),
+            b.zOff
+          );
+        } else {
+          b.mesh.visible = false;
+        }
+      });
+
+      // Animate Molecule Mode
+      if (state.mode === 'molecule') {
+        molCaCO3.rotation.y = elapsed * 0.5;
+        molHCl1.rotation.z = Math.sin(elapsed * 1.5) * 0.25;
+        molHCl2.rotation.z = -Math.sin(elapsed * 1.5) * 0.25;
+        molCO2.position.y = 2.45 + Math.sin(elapsed * 2.0) * 0.12;
+        molCO2.rotation.y = elapsed * 0.8;
+        molH2O.rotation.y = -elapsed * 0.6;
+        molCaCl2.rotation.y = elapsed * 0.4;
+      }
+
+      updateReadouts();
+      updateLabels();
+      renderer.render(scene, camera);
+    }
+
+    // Handle Resize
+    window.addEventListener('resize', () => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
     });
 
-    ctx.strokeStyle = "#61e4ee";
-
-    ctx.lineWidth = 3;
-
-    ctx.stroke();
-
-    ctx.fillStyle = "#9ebbd2";
-
-    ctx.font = "13px Arial";
-
-    ctx.fillText("CO₂ (ml)", 10, 16);
-
-}
-
-
-// =====================================
-// 16. ĐIỀU KHIỂN
-// =====================================
-
-start.onclick = function() {
-
-    if (!finished && remainingCa > 0 && remainingH > 0) {
-
-        running = true;
-
-    }
-
-};
-
-pause.onclick = function() {
-
-    running = false;
-
-};
-
-reset.onclick = function() {
-
-    resetSimulation();
-
-};
-
-rockType.onchange = function() {
-
-    if (!running && elapsed === 0) {
-
-        resetSimulation();
-
-    }
-
-};
-
-[mass, conc, vol, temp].forEach(input => {
-
-    input.addEventListener("input", () => {
-
-        updateUI();
-
-    });
-
-});
-
-
-// =====================================
-// 17. CẬP NHẬT BỌT KHÍ
-// =====================================
-
-function updateParticles(dt) {
-
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-
-        const bubble = bubbles[i];
-
-        bubble.userData.age += dt;
-
-        bubble.position.y +=
-            bubble.userData.speed * dt;
-
-        bubble.position.x +=
-            Math.sin(
-                bubble.userData.age * 3 +
-                bubble.userData.phase
-            ) * dt * 0.12;
-
-        bubble.position.z +=
-            Math.cos(
-                bubble.userData.age * 2 +
-                bubble.userData.phase
-            ) * dt * 0.12;
-
-        const scale =
-            0.04 + bubble.userData.age * 0.009;
-
-        bubble.scale.setScalar(scale);
-
-        // Khi bọt chạm mặt dung dịch
-
-        if (
-            bubble.position.y >= liquidSurface.position.y
-        ) {
-
-            createRipple(
-                bubble.position.x,
-                bubble.position.z
-            );
-
-            scene.remove(bubble);
-
-            bubbles.splice(i, 1);
-
-        }
-
-    }
-
-    // Gợn sóng
-
-    for (let i = ripples.length - 1; i >= 0; i--) {
-
-        const ripple = ripples[i];
-
-        ripple.userData.age += dt;
-
-        ripple.scale.setScalar(
-            1 + ripple.userData.age * 3
-        );
-
-        ripple.material.opacity = Math.max(
-            0,
-            0.7 - ripple.userData.age
-        );
-
-        if (ripple.userData.age > 0.7) {
-
-            scene.remove(ripple);
-
-            ripples.splice(i, 1);
-
-        }
-
-    }
-
-}
-
-
-// =====================================
-// 18. RESIZE
-// =====================================
-
-function resize() {
-
-    const width = canvas.clientWidth;
-
-    const height = canvas.clientHeight;
-
-    if (!width || !height) return;
-
-    renderer.setSize(width, height, false);
-
-    camera.aspect = width / height;
-
-    camera.updateProjectionMatrix();
-
-}
-
-window.addEventListener("resize", resize);
-
-new ResizeObserver(resize).observe(canvas);
-
-
-// =====================================
-// 19. VÒNG LẶP 3D
-// =====================================
-
-let lastTime = performance.now();
-
-function animate(now) {
-
-    requestAnimationFrame(animate);
-
-    const dt = Math.min(
-        (now - lastTime) / 1000,
-        0.05
-    );
-
-    lastTime = now;
-
-    // Tăng tốc thời gian mô phỏng 2 lần
-
-    if (running) {
-
-        reactionStep(dt * 2);
-
-    }
-
-    updateParticles(dt);
-
-    controls.update();
-
-    renderer.render(scene, camera);
-
-}
-
-resetSimulation();
-
-resize();
-
-requestAnimationFrame(animate);
-
-</script>
-
+    setCameraPreset('overview');
+    updateStopcockUI();
+    animate();
+  </script>
 </body>
 </html>
