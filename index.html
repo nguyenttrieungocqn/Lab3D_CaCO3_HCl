@@ -772,23 +772,29 @@ let rocks = [];
 
 function createRock(radius) {
 
-    const geometry = new THREE.IcosahedronGeometry(
-        radius, 2
+    // Rhombohedral calcite-like crystal instead of the previous rounded icosahedron.
+    const geometry = new THREE.BoxGeometry(
+        radius * 2.05,
+        radius * 1.45,
+        radius * 1.75,
+        1, 1, 1
     );
 
     const pos = geometry.attributes.position;
+    const shear = 0.24 + Math.random() * 0.12;
+    const twist = (Math.random() - 0.5) * 0.12;
 
     for (let i = 0; i < pos.count; i++) {
-
-        const factor = 0.82 + Math.random() * 0.36;
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
 
         pos.setXYZ(
             i,
-            pos.getX(i) * factor,
-            pos.getY(i) * factor,
-            pos.getZ(i) * factor
+            x + y * shear + z * 0.08,
+            y,
+            z + y * 0.16 - x * twist
         );
-
     }
 
     geometry.computeVertexNormals();
@@ -806,7 +812,6 @@ function createRock(radius) {
 
     return mesh;
 }
-
 function buildRocks() {
 
     while (rockGroup.children.length > 0) {
