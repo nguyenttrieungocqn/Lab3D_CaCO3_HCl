@@ -1779,7 +1779,7 @@
     document.getElementById('csv-export-sim').addEventListener('click', () => exportSimulationCSV(true));
     document.getElementById('csv-export-report').addEventListener('click', exportComparisonCSV);
 
-    function drawCo2Chart() {    function drawCo2Chart() {
+    function drawCo2Chart() {
       const canvas = document.getElementById('co2-chart');
       if (!canvas) return;
       const width = Math.max(220, canvas.clientWidth);
