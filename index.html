@@ -3,276 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mô Hình 3D Phản Ứng Hóa Học: CaCO₃ + 2HCl</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <meta name="description" content="Phòng thí nghiệm hóa học 3D mô phỏng phản ứng CaCO3 và HCl, thu khí CO2." />
+  <link rel="icon" href="data:," />
+  <title>Phòng thí nghiệm 3D | CaCO₃ + HCl</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      color-scheme: dark;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      color: #e4eefb;
+      background: #091422;
+      --muted: #90a8c1;
+      --line: #25384f;
+      --cyan: #48d5e5;
+    }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #0b1120;
-      color: #e2e8f0;
       margin: 0;
-      overflow-x: hidden;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 10% 0,#10293850,transparent 50%), radial-gradient(ellipse at 95% 0,#24355650,transparent 45%);
     }
-    #canvas-container {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 460px;
-      touch-action: none;
-      user-select: none;
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%);
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1500px; margin: auto; padding: 24px; }
+    .topbar, .brand, .equation, .control-head, .btn-row, .speed-row, .speed-buttons,
+    .visual-top, .scene-caption, .chart-head, .result-row, .progress-top, .toolbar-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+    .topbar { margin-bottom: 18px; }
+    .brand { justify-content: flex-start; gap: 14px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 52px; height: 52px;
+      background: linear-gradient(135deg,#67e6dc,#67b5ff); color: #082239;
+      font-size: 27px; border-radius: 16px; flex: 0 0 auto;
     }
-    .label-3d {
-      position: absolute;
-      transform: translate(-50%, -100%);
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 10;
+    h1 { font-size: 27px; line-height: 1.2; margin: 0 0 4px; }
+    .subtitle, .top-chip, .visual-sub, .hint, .range-scale, .scene-caption,
+    .metric-label, .metric-foot, .chart-foot, .result-row>span, .progress-top, .footer {
+      color: var(--muted); font-size: 12px;
     }
-    .label-badge {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    .top-chip { border: 1px solid var(--line); border-radius: 24px; padding: 8px 12px; white-space: nowrap; }
+    .equation {
+      justify-content: flex-start; flex-wrap: wrap; padding: 14px 16px;
+      border: 1px solid var(--line); border-radius: 15px; margin-bottom: 18px; background: #0d1a2b;
     }
-    .label-dot {
-      width: 7px;
-      height: 7px;
-      background: #38bdf8;
-      border: 1.5px solid #fff;
-      border-radius: 50%;
-      margin: 3px auto 0;
+    .equation .label { font-size: 12px; color: var(--muted); margin-right: 8px; }
+    .equation strong { font-size: 17px; }
+    .arrow { color: var(--cyan); font-size: 20px; }
+    .layout { display: grid; grid-template-columns: 310px minmax(0,1fr); gap: 18px; }
+    .panel { background: #0e1b2d; border: 1px solid var(--line); border-radius: 18px; min-width: 0; }
+    .controls { align-self: start; padding: 19px; }
+    .section-heading {
+      font-size: 14px; margin: 0 0 14px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
     }
-    input[type="range"] {
-      accent-color: #38bdf8;
+    .section-heading small { font-size: 11px; font-weight: 400; color: var(--muted); }
+    .control { margin-bottom: 16px; }
+    .control-head { margin-bottom: 6px; font-size: 13px; }
+    output, .value { color: var(--cyan); font-weight: 700; }
+    input[type=range] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .range-scale { font-size: 10px; margin-top: 4px; }
+    select {
+      width: 100%; padding: 11px; border-radius: 10px; background: #101f35;
+      border: 1px solid var(--line); color: #e4eefb;
     }
-    /* Custom scrollbar for sidebar */
+    .fixed-note {
+      display: flex; justify-content: space-between; gap: 8px; padding: 9px;
+      border: 1px dashed var(--line); border-radius: 9px; color: var(--muted);
+      font-size: 12px; margin-bottom: 16px;
+    }
+    .fixed-note strong { color: #d9e8fb; text-align: right; }
+    button {
+      border: 1px solid #35516e; border-radius: 10px; color: #e2f0ff;
+      background: #203b54; padding: 9px 12px;
+    }
+    button:hover { filter: brightness(1.12); }
+    button:disabled { opacity: .5; cursor: default; }
+    .btn { flex: 1; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .primary { background: linear-gradient(110deg,#60e2d7,#60bdf8); color: #042238; border: 0; }
+    .secondary { background: #203b54; }
+    .stopcock-btn { width: 100%; margin: 0 0 16px; min-height: 42px; }
+    .stopcock-btn.is-open { background: linear-gradient(110deg,#f1bf63,#ef935e); color: #2a1a08; border: 0; }
+    .btn-row { gap: 7px; }
+    .speed-row { margin: 16px 0; font-size: 12px; color: var(--muted); }
+    .speed-buttons { gap: 5px; }
+    .speed-btn { padding: 5px 9px; font-size: 11px; background: transparent; }
+    .speed-btn.active { background: var(--cyan); color: #062532; }
+    .hint { border-top: 1px solid var(--line); padding-top: 12px; margin: 0; font-size: 11px; }
+    .workspace { min-width: 0; }
+    .visual-panel {
+      position: relative; height: 430px; background: radial-gradient(ellipse at center,#10273b,#091523);
+      overflow: hidden;
+    }
+    #canvas-container { position: relative; width: 100%; height: 100%; min-height: 360px; touch-action: none; user-select: none; }
+    #canvas-container > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    #labels-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+    .visual-top { position: absolute; top: 14px; left: 18px; right: 18px; z-index: 5; pointer-events: none; align-items: flex-start; }
+    .visual-title { font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+    .visual-sub { font-size: 11px; }
+    .live-state { display: flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 20px; font-size: 11px; background: #091523e8; }
+    .dot { display: inline-block; width: 7px; height: 7px; background: #8ca0b8; border-radius: 50%; flex: 0 0 auto; }
+    .dot.running { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: pulse 1.1s infinite; }
+    .dot.done { background: #9ed87a; box-shadow: 0 0 9px #9ed87a80; }
+    @keyframes pulse { 50% { opacity: .4; } }
+    .toolbar-actions { justify-content: flex-end; pointer-events: auto; gap: 5px; }
+    .mode-switch { display: flex; gap: 4px; background: #081524d9; border: 1px solid var(--line); padding: 3px; border-radius: 10px; }
+    .mode-btn { padding: 6px 9px; font-size: 10px; background: transparent; border-color: transparent; white-space: nowrap; }
+    .mode-btn.active { background: var(--cyan); color: #062532; }
+    .small-action { padding: 6px 9px; font-size: 10px; background: #172c40; }
+    #camera-bar { position: absolute; left: 16px; bottom: 44px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 5; }
+    .cam-btn { padding: 5px 9px; background: #091523e8; font-size: 10px; }
+    .cam-btn.active { background: var(--cyan); color: #062532; border-color: var(--cyan); }
+    .scene-hint { position: absolute; left: 16px; bottom: 10px; z-index: 4; color: var(--muted); font-size: 10px; pointer-events: none; }
+    .molecule-legend {
+      position: absolute; left: 16px; bottom: 12px; z-index: 5; max-width: 400px;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: #071523e8; color: #dbeafe; font-size: 10px;
+    }
+    .molecule-legend strong { color: var(--cyan); display: block; margin-bottom: 5px; }
+    .legend-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px 10px; }
+    .legend-item { white-space: nowrap; }
+    .label-3d { position: absolute; transform: translate(-50%,-100%); pointer-events: none; transition: opacity .2s ease; z-index: 4; }
+    .label-badge { background: #0f172adc; backdrop-filter: blur(6px); border: 1px solid #38bdf875; color: #f8fafc; font-size: 10px; font-weight: 600; padding: 4px 7px; border-radius: 6px; white-space: nowrap; box-shadow: 0 4px 12px #0006; }
+    .label-dot { width: 7px; height: 7px; background: #38bdf8; border: 1.5px solid #fff; border-radius: 50%; margin: 3px auto 0; }
+    .scene-caption { position: absolute; right: 16px; bottom: 11px; z-index: 4; color: var(--muted); font-size: 10px; pointer-events: none; }
+    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 11px; margin: 16px 0; }
+    .metric { padding: 13px 15px; }
+    .metric-label { font-size: 10px; }
+    .metric-value { font-size: 26px; font-weight: 750; margin: 14px 0 0; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .metric-unit { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+    .metric-foot { font-size: 10px; margin-top: 4px; }
+    .bottom-grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(280px,1fr); gap: 16px; }
+    .chart-panel, .result-panel { padding: 17px; }
+    .chart-head { align-items: flex-start; flex-wrap: wrap; }
+    .chart-head .section-heading { margin: 0; }
+    .chart-foot { font-size: 10px; margin-top: 9px; }
+    #co2-chart { display: block; width: 100%; height: 215px; margin-top: 10px; }
+    .result-row { padding: 10px 0; border-bottom: 1px solid #213248; font-size: 11px; align-items: flex-start; }
+    .result-row>span { font-size: 11px; max-width: 58%; }
+    .result-row strong { text-align: right; font-size: 11px; max-width: 48%; font-variant-numeric: tabular-nums; }
+    .progress-wrap { margin-top: 17px; }
+    .progress-top { font-size: 10px; }
+    .progress { height: 7px; background: #1c334b; border-radius: 5px; overflow: hidden; margin-top: 6px; }
+    #progress-bar { height: 100%; background: var(--cyan); width: 0; transition: width .15s; }
+    .formula-box { margin-top: 15px; padding: 12px; background: #0a1726; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; text-align: center; }
+    .formula-box strong { color: #e9f7ff; letter-spacing: .02em; }
+    .formula-box small { display: block; color: var(--muted); margin-top: 5px; font-size: 10px; }
+    .note-box { font-size: 10px; color: #a9bfd4; border: 1px solid var(--line); background: #0c1a2b; border-radius: 13px; padding: 13px; margin-top: 16px; }
+    .note-box strong { color: #c5eaf1; }
+    .footer { text-align: center; font-size: 10px; margin-top: 16px; }
+    .hidden { display: none !important; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    @media(max-width:1150px) {
+      .layout { grid-template-columns: 270px minmax(0,1fr); }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .top-chip { display: none; }
+      .metric { padding: 12px 9px; }
+      .metric-value { font-size: 22px; }
+      .toolbar-actions { flex-wrap: wrap; }
+    }
+    @media(max-width:760px) {
+      .app { padding: 14px; }
+      .layout { grid-template-columns: 1fr; }
+      .controls { order: 0; }
+      .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      h1 { font-size: 21px; }
+      .subtitle { font-size: 10px; }
+      .visual-panel { height: 400px; }
+      .scene-caption { font-size: 9px; }
+      .equation { gap: 7px; }
+      .equation .label { width: 100%; }
+      .visual-top { display: block; }
+      .toolbar-actions { justify-content: flex-start; margin-top: 10px; }
+      #camera-bar { bottom: 54px; }
+      .scene-hint { display: none; }
+      .scene-caption { left: 15px; right: 15px; }
+      .molecule-legend { right: 12px; max-width: none; }
+      .legend-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
-
-  <!-- Top Header -->
-  <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
-        <i data-lucide="flask-conical" class="w-5 h-5"></i>
-      </div>
-      <div>
-        <h1 class="text-sm sm:text-base font-bold text-white leading-tight">
-          Mô Hình 3D Thí Nghiệm: CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O
-        </h1>
-        <p class="text-xs text-slate-400">
-          Mô phỏng theo sơ đồ điều chế &amp; thu khí CO₂ bằng phương pháp dời nước (25°C, 1 bar)
-        </p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2 flex-wrap">
-      <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
-        <button id="btn-mode-apparatus" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition">
-          Bộ Thí Nghiệm 3D
-        </button>
-        <button id="btn-mode-molecule" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition">
-          Cơ Chế Phân Tử 3D
-        </button>
-      </div>
-      <button id="btn-toggle-labels" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
-        <i data-lucide="tag" class="w-3.5 h-3.5 text-sky-400"></i>
-        <span>Nhãn 3D</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 flex flex-col lg:flex-row min-h-0">
-
-    <!-- 3D Viewport -->
-    <section class="relative flex-1 min-h-[460px] lg:min-h-0 flex flex-col">
-      <div id="canvas-container" class="flex-1">
-        <!-- 3D Labels Overlay -->
-        <div id="labels-layer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
-
-        <!-- Top-Left Camera Presets -->
-        <div id="camera-bar" class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
-          <button data-cam="overview" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500/90 text-slate-950 shadow backdrop-blur transition">
-            Toàn cảnh
-          </button>
-          <button data-cam="flask" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition">
-            Bình phản ứng
-          </button>
-          <button data-cam="funnel" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition">
-            Phễu &amp; Khóa HCl
-          </button>
-          <button data-cam="cylinder" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition">
-            Ống đong thu khí
-          </button>
-        </div>
-
-        <!-- Top-Right Status Badge -->
-        <div class="absolute top-3 right-3 z-10 flex items-center gap-2 bg-slate-900/85 backdrop-blur border border-slate-700/80 px-3 py-1.5 rounded-full text-xs">
-          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-          <span id="status-text" class="font-medium text-slate-200">Khóa phễu đang đóng</span>
-        </div>
-
-        <!-- Bottom-Left Interaction Hint -->
-        <div class="hidden sm:flex absolute bottom-3 left-3 z-10 items-center gap-2 bg-slate-900/75 backdrop-blur border border-slate-800 px-3 py-1.5 rounded-lg text-[11px] text-slate-400">
-          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-sky-400"></i>
-          <span>Kéo để xoay • Cuộn để thu phóng • Giữ chuột phải để dịch chuyển • Nhấp vào khóa phễu để đóng/mở</span>
-        </div>
-
-        <!-- Molecule Mode Legend (hidden in apparatus mode) -->
-        <div id="molecule-legend" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto z-10 bg-slate-900/90 backdrop-blur border border-slate-700 p-3 rounded-xl text-xs max-w-md">
-          <div class="font-semibold text-sky-400 mb-1.5">Mô hình phân tử phản ứng CaCO₃ + 2HCl</div>
-          <div class="grid grid-cols-3 gap-x-3 gap-y-1.5 text-[11px]">
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>Ca²⁺ (Canxi)</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-600 border border-slate-400 inline-block"></span>C (Cacbon)</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>O (Oxi)</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-white inline-block"></span>H⁺ (Hiđro)</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-lime-400 inline-block"></span>Cl⁻ (Clo)</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span>Liên kết hóa học</div>
-          </div>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">⚗</div>
+        <div>
+          <h1>Phòng thí nghiệm hóa học 3D</h1>
+          <div class="subtitle">Khảo sát phản ứng · Canxi cacbonat và axit clohiđric</div>
         </div>
       </div>
+      <div class="top-chip">MÔ PHỎNG TƯƠNG TÁC · HÓA HỌC 10</div>
+    </header>
+
+    <section class="equation" aria-label="Phương trình hóa học">
+      <span class="label">PHƯƠNG TRÌNH PHẢN ỨNG</span>
+      <strong>CaCO₃</strong><span class="arrow">+</span><strong>2HCl</strong>
+      <span class="arrow">→</span><strong>CaCl₂</strong><span class="arrow">+</span><strong>CO₂ ↑</strong><span class="arrow">+</span><strong>H₂O</strong>
     </section>
 
-    <!-- Right Control & Data Sidebar -->
-    <aside class="w-full lg:w-96 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col shrink-0 lg:overflow-y-auto">
-      <div class="p-4 space-y-4">
+    <div class="layout">
+      <aside class="panel controls">
+        <h2 class="section-heading">Điều kiện thí nghiệm <small>Đầu vào</small></h2>
 
-        <!-- Reaction Control Card -->
-        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-              Điều Khiển Phản Ứng
-            </h2>
-            <button id="btn-reset" class="px-2.5 py-1 text-xs font-medium rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center gap-1 transition">
-              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-              Làm lại
-            </button>
+        <div class="control">
+          <div class="control-head"><label for="slider-hcl">Nồng độ HCl</label><output id="val-hcl">1,0 M</output></div>
+          <input id="slider-hcl" type="range" min="0.2" max="2.0" step="0.1" value="1.0" />
+          <div class="range-scale"><span>0,20 M</span><span>2,00 M</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><label for="slider-caco3">Khối lượng CaCO₃</label><output id="val-caco3">0,25 g</output></div>
+          <input id="slider-caco3" type="range" min="0.10" max="0.40" step="0.05" value="0.25" />
+          <div class="range-scale"><span>0,10 g</span><span>0,40 g</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><label for="slider-speed">Tốc độ mô phỏng</label><output id="val-speed">1,0×</output></div>
+          <input id="slider-speed" type="range" min="0.5" max="3.0" step="0.5" value="1.0" />
+          <div class="range-scale"><span>0,5×</span><span>3,0×</span></div>
+        </div>
+
+        <div class="fixed-note"><span>Thể tích dung dịch HCl</span><strong>20 mL (cố định)</strong></div>
+        <div class="fixed-note"><span>Điều kiện khí</span><strong>25 °C · 1 bar</strong></div>
+
+        <button class="btn primary stopcock-btn" id="btn-stopcock"><span id="stopcock-btn-label">Mở khóa phễu nhỏ giọt HCl</span></button>
+        <div class="btn-row">
+          <button class="btn secondary" id="btn-reset">↺ Làm mới</button>
+          <button class="btn secondary" id="btn-toggle-labels">Nhãn 3D</button>
+        </div>
+
+        <div class="speed-row">
+          <span>Chế độ hiển thị</span>
+          <div class="speed-buttons">
+            <button class="mode-btn active" id="btn-mode-apparatus">Bộ thí nghiệm</button>
+            <button class="mode-btn" id="btn-mode-molecule">Phân tử</button>
           </div>
+        </div>
+        <p class="hint">Mở khóa phễu để bắt đầu nhỏ HCl. Có thể xoay mô hình, phóng to và chọn góc nhìn của từng bộ phận.</p>
+      </aside>
 
-          <!-- Stopcock Toggle Button -->
-          <button id="btn-stopcock" class="w-full py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950">
-            <i data-lucide="droplets" class="w-4 h-4"></i>
-            <span id="stopcock-btn-label">Mở khóa phễu nhỏ giọt HCl</span>
-          </button>
-
-          <!-- Sliders -->
-          <div class="space-y-2.5 pt-1">
+      <section class="workspace">
+        <div class="panel visual-panel" id="canvas-container">
+          <div id="labels-layer"></div>
+          <div class="visual-top">
             <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300">Khối lượng CaCO₃ (bình cầu):</span>
-                <span id="val-caco3" class="font-semibold text-white">0.25 g</span>
-              </div>
-              <input id="slider-caco3" type="range" min="0.10" max="0.40" step="0.05" value="0.25" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
-                <span>0.10 g (24.8 mL CO₂)</span>
-                <span>0.40 g (99.2 mL CO₂)</span>
-              </div>
+              <div class="visual-title">MÔ HÌNH BỘ DỤNG CỤ THU KHÍ CO₂</div>
+              <div class="visual-sub">Bình cầu phản ứng · Phễu nhỏ giọt · Thu khí bằng phương pháp dời nước</div>
             </div>
+            <div class="live-state"><span class="dot" id="status-dot"></span><span id="status-text">Khóa phễu đang đóng</span></div>
+          </div>
+          <div id="camera-bar">
+            <button data-cam="overview" class="cam-btn active">Toàn cảnh</button>
+            <button data-cam="flask" class="cam-btn">Bình phản ứng</button>
+            <button data-cam="funnel" class="cam-btn">Phễu &amp; khóa HCl</button>
+            <button data-cam="cylinder" class="cam-btn">Ống đong thu khí</button>
+          </div>
+          <div class="scene-hint">Kéo để xoay · Cuộn để phóng to · Giữ chuột phải để dịch chuyển · Nhấp khóa phễu để đóng/mở</div>
+          <div id="molecule-legend" class="molecule-legend hidden">
+            <strong>CẤU TRÚC PHÂN TỬ CaCO₃ + 2HCl</strong>
+            <div class="legend-grid">
+              <span class="legend-item">🟢 Ca²⁺ · Canxi</span>
+              <span class="legend-item">⚫ C · Cacbon</span>
+              <span class="legend-item">🔴 O · Oxi</span>
+              <span class="legend-item">⚪ H⁺ · Hiđro</span>
+              <span class="legend-item">🟩 Cl⁻ · Clo</span>
+              <span class="legend-item">🔹 Liên kết hóa học</span>
+            </div>
+          </div>
+          <div class="scene-caption"><span>Chế độ xem 3D tương tác</span><span>25 °C · 20 mL HCl · Thu CO₂</span></div>
+        </div>
 
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300">Nồng độ dd HCl (20 mL trong phễu):</span>
-                <span id="val-hcl" class="font-semibold text-white">1.0 M</span>
-              </div>
-              <input id="slider-hcl" type="range" min="0.2" max="2.0" step="0.1" value="1.0" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
-                <span>0.2 M (4 mmol)</span>
-                <span>2.0 M (40 mmol)</span>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300">Tốc độ mô phỏng:</span>
-                <span id="val-speed" class="font-semibold text-sky-400">1.0x</span>
-              </div>
-              <input id="slider-speed" type="range" min="0.5" max="3.0" step="0.5" value="1.0" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
-            </div>
+        <div class="metrics">
+          <div class="panel metric">
+            <div class="metric-label">Thể tích CO₂ thu hiện tại</div>
+            <div class="metric-value"><span id="readout-vol-ml">0,0</span><span class="metric-unit">mL</span></div>
+            <div class="metric-foot" id="readout-vol-l">0,0000 L</div>
+          </div>
+          <div class="panel metric">
+            <div class="metric-label">Số mol CO₂ tạo thành</div>
+            <div class="metric-value"><span id="readout-mol-co2">0,0000</span><span class="metric-unit">mol</span></div>
+            <div class="metric-foot">Tính từ V / 24,79</div>
+          </div>
+          <div class="panel metric">
+            <div class="metric-label">Thời gian mô phỏng</div>
+            <div class="metric-value"><span id="readout-time">0,0</span><span class="metric-unit">s</span></div>
+            <div class="metric-foot">Thời gian từ lúc mở khóa phễu</div>
+          </div>
+          <div class="panel metric">
+            <div class="metric-label">Chuyển hóa phản ứng</div>
+            <div class="metric-value"><span id="readout-progress">0</span><span class="metric-unit">%</span></div>
+            <div class="metric-foot">Theo lượng CO₂ lý thuyết tối đa</div>
           </div>
         </div>
 
-        <!-- Live Measurements & Whiteboard Formula -->
-        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-            Số Liệu Thực Nghiệm &amp; Tính Toán
-          </h2>
+        <div class="bottom-grid">
+          <section class="panel chart-panel">
+            <div class="chart-head">
+              <h2 class="section-heading">Vùng B · Đồ thị động học phản ứng</h2>
+              <span class="chart-foot">Thể tích CO₂ theo thời gian</span>
+            </div>
+            <canvas id="co2-chart" aria-label="Đồ thị thể tích CO2 theo thời gian"></canvas>
+            <div class="chart-foot">Đường biểu diễn được cập nhật trực tiếp khi HCl nhỏ vào bình phản ứng.</div>
+          </section>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-slate-900/80 border border-slate-700/60 rounded-lg p-2.5">
-              <div class="text-[11px] text-slate-400">Thể tích CO₂ thu được</div>
-              <div id="readout-vol-ml" class="text-lg font-bold text-sky-400 tabular-nums">0.0 mL</div>
-              <div id="readout-vol-l" class="text-[11px] text-slate-500 tabular-nums">0.0000 L</div>
+          <section class="panel result-panel">
+            <h2 class="section-heading">Vùng A · Tính toán lý thuyết</h2>
+            <p class="chart-foot">Dựa trên phương trình hóa học và lượng chất ban đầu.</p>
+            <div class="result-row"><span>Chất giới hạn</span><strong id="limiting-note">Đang tính...</strong></div>
+            <div class="result-row"><span>CaCO₃ ban đầu</span><strong id="readout-ca-start">—</strong></div>
+            <div class="result-row"><span>CaCO₃ còn lại</span><strong id="readout-ca-remain">—</strong></div>
+            <div class="result-row"><span>HCl ban đầu</span><strong id="readout-hcl-start">—</strong></div>
+            <div class="result-row"><span>HCl còn lại trong phần đã thêm</span><strong id="readout-hcl-remain">—</strong></div>
+            <div class="result-row"><span>CO₂ tối đa lý thuyết</span><strong id="readout-max-co2">—</strong></div>
+            <div class="progress-wrap">
+              <div class="progress-top"><span>Tiến độ phản ứng</span><strong id="readout-progress-label">0%</strong></div>
+              <div class="progress"><div id="progress-bar"></div></div>
             </div>
-            <div class="bg-slate-900/80 border border-slate-700/60 rounded-lg p-2.5">
-              <div class="text-[11px] text-slate-400">Số mol khí n<sub>CO₂</sub></div>
-              <div id="readout-mol-co2" class="text-lg font-bold text-emerald-400 tabular-nums">0.0000</div>
-              <div class="text-[11px] text-slate-500">mol (V / 24.79)</div>
+            <div class="formula-box">
+              <strong>CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O</strong>
+              <small>n(CO₂) = V / 24,79 · 25 °C, 1 bar</small>
             </div>
-          </div>
-
-          <!-- Progress Bar -->
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300">Tiến độ phản ứng:</span>
-              <span id="readout-progress" class="font-semibold text-white tabular-nums">0%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
-              <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
-            </div>
-            <div id="limiting-note" class="text-[11px] text-slate-400 mt-1.5">
-              Chất hết trước: Đang tính...
-            </div>
-          </div>
-
-          <!-- Whiteboard Equation Box -->
-          <div class="bg-slate-950/80 border border-slate-700/80 rounded-lg p-3 text-xs space-y-1.5">
-            <div class="font-semibold text-slate-200 text-center">
-              CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O
-            </div>
-            <div class="text-[11px] text-slate-400 text-center">
-              Công thức trên bảng: <span class="text-sky-300 font-semibold">n<sub>CO₂</sub> = V / 24,79</span> (đkc: 25°C, 1 bar)
-            </div>
-          </div>
+          </section>
         </div>
 
-        <!-- Apparatus Guide -->
-        <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
-          <h3 class="font-semibold text-slate-200 flex items-center gap-1.5">
-            <i data-lucide="info" class="w-3.5 h-3.5 text-sky-400"></i>
-            Cấu tạo bộ thí nghiệm (theo ảnh &amp; video)
-          </h3>
-          <ul class="space-y-1 text-[11px] text-slate-400 list-disc pl-4">
-            <li><strong class="text-slate-200">Phễu nhỏ giọt:</strong> Chứa dung dịch HCl trong suốt, có khóa vặn điều chỉnh tốc độ nhỏ giọt.</li>
-            <li><strong class="text-slate-200">Bình cầu có nhánh:</strong> Gắn trên giá sắt với vòng đỡ &amp; kẹp, chứa bột CaCO₃ trắng, đậy nút cao su.</li>
-            <li><strong class="text-slate-200">Ống dẫn khí màu vàng:</strong> Dẫn khí CO₂ từ nhánh bình cầu vào chậu nước.</li>
-            <li><strong class="text-slate-200">Chậu thủy tinh &amp; Ống đong 100 mL:</strong> Ống đong úp ngược (đế xanh) thu khí CO₂ bằng cách đẩy nước xuống.</li>
-          </ul>
+        <div class="note-box">
+          <strong>Ghi chú mô phỏng.</strong> Mô hình dùng bộ dụng cụ phản ứng và thu khí CO₂ bằng phương pháp dời nước. Các giá trị thể tích được quy đổi theo điều kiện 25 °C, 1 bar.
         </div>
-
-      </div>
-    </aside>
+      </section>
+    </div>
+    <footer class="footer">Mô hình học tập · CaCO₃ + 2HCl → CaCl₂ + CO₂ ↑ + H₂O</footer>
   </main>
 
   <script>
@@ -396,10 +461,7 @@
       camCtrl.goalTarget.set(p.target[0], p.target[1], p.target[2]);
       camCtrl.goalSpherical.set(p.radius, p.phi, p.theta);
       document.querySelectorAll('.cam-btn').forEach(b => {
-        const active = b.dataset.cam === name;
-        b.className = active
-          ? 'cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500/90 text-slate-950 shadow backdrop-blur transition'
-          : 'cam-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 backdrop-blur transition';
+        b.classList.toggle('active', b.dataset.cam === name);
       });
     }
 
@@ -1225,21 +1287,21 @@
 
     function updateStopcockUI() {
       if (state.reactionDone) {
-        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        statusDot.className = 'dot done';
         statusText.textContent = 'Phản ứng hoàn tất';
       } else if (state.stopcockOpen) {
-        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        statusDot.className = 'dot running';
         statusText.textContent = 'Đang nhỏ giọt HCl & thu khí CO₂...';
       } else {
-        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+        statusDot.className = 'dot';
         statusText.textContent = 'Khóa phễu đang đóng';
       }
 
       if (state.stopcockOpen) {
-        btnStopcock.className = 'w-full py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg bg-amber-500 hover:bg-amber-400 text-slate-950';
+        btnStopcock.className = 'btn stopcock-btn is-open';
         stopcockBtnLabel.textContent = 'Đóng khóa phễu HCl';
       } else {
-        btnStopcock.className = 'w-full py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950';
+        btnStopcock.className = 'btn primary stopcock-btn';
         stopcockBtnLabel.textContent = 'Mở khóa phễu nhỏ giọt HCl';
       }
     }
@@ -1249,11 +1311,18 @@
       updateStopcockUI();
     }
 
+    let reactionElapsed = 0;
+    let lastChartSample = 0;
+    let co2History = [{ time: 0, volume: 0 }];
+
     function resetSimulation() {
       state.stopcockOpen = false;
       state.hclAddedRatio = 0;
       state.co2VolML = 0;
       state.reactionDone = false;
+      reactionElapsed = 0;
+      lastChartSample = 0;
+      co2History = [{ time: 0, volume: 0 }];
       computeStoichiometry();
       updateStopcockUI();
       updateReadouts();
@@ -1299,8 +1368,8 @@
       moleculeGroup.visible = false;
       molLegend.classList.add('hidden');
       camBar.classList.remove('hidden');
-      btnApp.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition';
-      btnMol.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition';
+      btnApp.className = 'mode-btn active';
+      btnMol.className = 'mode-btn';
       setCameraPreset('overview');
     });
 
@@ -1310,22 +1379,94 @@
       moleculeGroup.visible = true;
       molLegend.classList.remove('hidden');
       camBar.classList.add('hidden');
-      btnMol.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition';
-      btnApp.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition';
+      btnMol.className = 'mode-btn active';
+      btnApp.className = 'mode-btn';
       camCtrl.goalTarget.set(0, 1.5, 0);
       camCtrl.goalSpherical.set(6.2, 1.35, 0.05);
     });
+
+    function drawCo2Chart() {
+      const canvas = document.getElementById('co2-chart');
+      if (!canvas) return;
+      const width = Math.max(220, canvas.clientWidth);
+      const height = Math.max(150, canvas.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelWidth = Math.round(width * dpr);
+      const pixelHeight = Math.round(height * dpr);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { left: 48, right: 14, top: 14, bottom: 32 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const maxTime = Math.max(10, co2History[co2History.length - 1].time * 1.08);
+      const maxVolume = Math.max(10, state.maxCo2ML * 1.08);
+      const x = value => pad.left + (value / maxTime) * plotW;
+      const y = value => pad.top + plotH - (value / maxVolume) * plotH;
+
+      ctx.font = '10px system-ui, sans-serif';
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#25384f';
+      ctx.fillStyle = '#90a8c1';
+      for (let i = 0; i <= 4; i++) {
+        const gy = pad.top + plotH * i / 4;
+        const gx = pad.left + plotW * i / 4;
+        ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(width - pad.right, gy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + plotH); ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.fillText((maxVolume * (1 - i / 4)).toFixed(0), pad.left - 8, gy + 3);
+        ctx.textAlign = 'center';
+        ctx.fillText((maxTime * i / 4).toFixed(1), gx, height - 12);
+      }
+      ctx.textAlign = 'left';
+      ctx.fillText('CO₂ · mL', 7, 11);
+      ctx.textAlign = 'center';
+      ctx.fillText('Thời gian mô phỏng · s', pad.left + plotW / 2, height - 1);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.left, pad.top, plotW, plotH); ctx.clip();
+      ctx.strokeStyle = '#48d5e5';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      co2History.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(x(point.time), y(point.volume));
+        else ctx.lineTo(x(point.time), y(point.volume));
+      });
+      ctx.stroke();
+      const last = co2History[co2History.length - 1];
+      ctx.fillStyle = '#9edff0';
+      ctx.beginPath(); ctx.arc(x(last.time), y(last.volume), 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
 
     function updateReadouts() {
       const volL = state.co2VolML / 1000;
       const mol = volL / MOLAR_VOL_STP_25;
       const pct = state.maxCo2ML > 0 ? Math.min(100, (state.co2VolML / state.maxCo2ML) * 100) : 0;
+      const nCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
+      const nHClInitial = state.hclMolarity * HCL_VOL_L;
+      const caco3Remaining = Math.max(0, state.caco3MassG - mol * MOLAR_MASS_CACO3);
+      const hclRemaining = Math.max(0, nHClInitial * state.hclAddedRatio - 2 * mol);
 
       document.getElementById('readout-vol-ml').textContent = state.co2VolML.toFixed(1) + ' mL';
       document.getElementById('readout-vol-l').textContent = volL.toFixed(4) + ' L';
       document.getElementById('readout-mol-co2').textContent = mol.toFixed(4);
-      document.getElementById('readout-progress').textContent = Math.round(pct) + '%';
+      document.getElementById('readout-progress').textContent = Math.round(pct);
+      document.getElementById('readout-progress-label').textContent = Math.round(pct) + '%';
       document.getElementById('progress-bar').style.width = pct.toFixed(1) + '%';
+      document.getElementById('readout-time').textContent = reactionElapsed.toFixed(1) + ' s';
+      document.getElementById('readout-max-co2').textContent = state.maxCo2ML.toFixed(1) + ' mL';
+      document.getElementById('readout-ca-start').textContent = nCaCO3.toFixed(5) + ' mol';
+      document.getElementById('readout-ca-remain').textContent = caco3Remaining.toFixed(3) + ' g';
+      document.getElementById('readout-hcl-start').textContent = nHClInitial.toFixed(4) + ' mol';
+      document.getElementById('readout-hcl-remain').textContent = hclRemaining.toFixed(4) + ' mol';
+      document.getElementById('limiting-note').textContent = state.limitingAgent;
+      drawCo2Chart();
     }
 
     // =========================================================
@@ -1355,12 +1496,17 @@
       // Reaction progression
       const isDripping = state.stopcockOpen && state.hclAddedRatio < 1;
       if (isDripping) {
+        reactionElapsed += dt * state.speed;
         state.hclAddedRatio = Math.min(1, state.hclAddedRatio + dt * 0.09 * state.speed);
         // Compute current CO2 based on HCl added so far
         const nCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
         const nHClAdded = state.hclMolarity * HCL_VOL_L * state.hclAddedRatio;
         const currentCo2Mol = Math.min(nCaCO3, nHClAdded / 2);
         state.co2VolML = currentCo2Mol * MOLAR_VOL_STP_25 * 1000;
+        if (reactionElapsed - lastChartSample >= 0.1 || state.hclAddedRatio >= 1) {
+          co2History.push({ time: reactionElapsed, volume: state.co2VolML });
+          lastChartSample = reactionElapsed;
+        }
 
         if (state.hclAddedRatio >= 1 || state.co2VolML >= state.maxCo2ML - 0.05) {
           if (state.hclAddedRatio >= 1) {
