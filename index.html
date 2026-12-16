@@ -186,6 +186,33 @@
       .molecule-legend { right: 12px; max-width: none; }
       .legend-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
+
+    .environment-heading { margin: 6px 0 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+    .environment-hint { border-top: 0; padding-top: 0; margin: -5px 0 14px; }
+    .csv-panel { padding: 17px; margin-top: 16px; }
+    .csv-panel .section-heading { margin: 0 0 4px; }
+    .csv-status { color: var(--muted); font-size: 11px; text-align: right; }
+    .csv-condition-strip { margin-top: 13px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #0a1726; color: #dceaf8; font-size: 11px; line-height: 1.7; }
+    .csv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .csv-actions button:disabled { opacity: .45; cursor: not-allowed; }
+    .csv-upload { display: inline-flex; align-items: center; }
+    .csv-upload input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+    .csv-format-note { line-height: 1.7; }
+    .csv-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; margin-top: 12px; }
+    .csv-summary > div { min-width: 0; display: grid; gap: 4px; padding: 10px; border: 1px solid var(--line); background: #0a1726; border-radius: 9px; }
+    .csv-summary span { color: var(--muted); font-size: 10px; }
+    .csv-summary strong { color: #e4eefb; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .csv-table-wrap { max-height: 310px; overflow: auto; margin-top: 13px; border: 1px solid var(--line); border-radius: 10px; }
+    .csv-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 10px 0; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .csv-table th { position: sticky; top: 0; z-index: 1; background: #101f35; color: #bcd0e4; white-space: normal; line-height: 1.4; text-align: right; padding: 11px 10px; }
+    .csv-table td { color: #dce8f4; text-align: right; white-space: nowrap; padding: 9px 10px; border-bottom: 1px solid #203348; }
+    .csv-table td:first-child, .csv-table th:first-child { text-align: left; }
+    .csv-table .csv-empty { text-align: center; color: var(--muted); padding: 20px; }
+    @media(max-width:760px) {
+      .csv-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .csv-status { width: 100%; text-align: left; }
+      .csv-table { border-spacing: 5px 0; }
+    }
   </style>
 </head>
 <body>
@@ -224,13 +251,47 @@
         </div>
 
         <div class="control">
+          <div class="control-head"><label for="slider-hcl-volume">Thể tích dung dịch HCl</label><output id="val-hcl-volume">20 mL</output></div>
+          <input id="slider-hcl-volume" type="range" min="10" max="50" step="1" value="20" />
+          <div class="range-scale"><span>10 mL</span><span>50 mL</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><label for="select-particle-size">Kích thước hạt đá vôi</label></div>
+          <select id="select-particle-size">
+            <option value="0.2">Bột mịn · 0,2 mm</option>
+            <option value="1">Hạt nhỏ · 1 mm</option>
+            <option value="2" selected>Mảnh vừa · 2 mm</option>
+            <option value="5">Mảnh lớn · 5 mm</option>
+          </select>
+        </div>
+
+        <h3 class="section-heading environment-heading">Điều kiện môi trường <small>T và P</small></h3>
+        <div class="control">
+          <div class="control-head"><label for="slider-temperature">Nhiệt độ môi trường</label><output id="val-temperature">25 °C</output></div>
+          <input id="slider-temperature" type="range" min="10" max="50" step="1" value="25" />
+          <div class="range-scale"><span>10 °C</span><span>50 °C</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><label for="select-pressure">Áp suất môi trường</label><output id="val-pressure">1,00 bar</output></div>
+          <select id="select-pressure">
+            <option value="0.8">0,80 bar</option>
+            <option value="0.9">0,90 bar</option>
+            <option value="1" selected>1,00 bar</option>
+            <option value="1.1">1,10 bar</option>
+            <option value="1.2">1,20 bar</option>
+          </select>
+        </div>
+
+        <div class="control">
           <div class="control-head"><label for="slider-speed">Tốc độ mô phỏng</label><output id="val-speed">1,0×</output></div>
           <input id="slider-speed" type="range" min="0.5" max="3.0" step="0.5" value="1.0" />
           <div class="range-scale"><span>0,5×</span><span>3,0×</span></div>
         </div>
 
-        <div class="fixed-note"><span>Thể tích dung dịch HCl</span><strong>20 mL (cố định)</strong></div>
-        <div class="fixed-note"><span>Điều kiện khí</span><strong>25 °C · 1 bar</strong></div>
+        <div class="fixed-note"><span>Điều kiện quy đổi khí</span><strong id="environment-summary">25 °C · 1,00 bar</strong></div>
+        <p class="hint environment-hint">Nhiệt độ ảnh hưởng đến tốc độ mô phỏng; thể tích CO₂ được quy đổi theo phương trình khí lý tưởng PV = nRT.</p>
 
         <button class="btn primary stopcock-btn" id="btn-stopcock"><span id="stopcock-btn-label">Mở khóa phễu nhỏ giọt HCl</span></button>
         <div class="btn-row">
@@ -276,7 +337,7 @@
               <span class="legend-item">🔹 Liên kết hóa học</span>
             </div>
           </div>
-          <div class="scene-caption"><span>Chế độ xem 3D tương tác</span><span>25 °C · 20 mL HCl · Thu CO₂</span></div>
+          <div class="scene-caption"><span>Chế độ xem 3D tương tác</span><span id="scene-temp-pressure">25 °C · 20 mL HCl · 1 bar</span></div>
         </div>
 
         <div class="metrics">
@@ -288,7 +349,7 @@
           <div class="panel metric">
             <div class="metric-label">Số mol CO₂ tạo thành</div>
             <div class="metric-value"><span id="readout-mol-co2">0,0000</span><span class="metric-unit">mol</span></div>
-            <div class="metric-foot">Tính từ V / 24,79</div>
+            <div class="metric-foot">Quy đổi theo điều kiện T, P</div>
           </div>
           <div class="panel metric">
             <div class="metric-label">Thời gian mô phỏng</div>
@@ -320,6 +381,7 @@
             <div class="result-row"><span>CaCO₃ còn lại</span><strong id="readout-ca-remain">—</strong></div>
             <div class="result-row"><span>HCl ban đầu</span><strong id="readout-hcl-start">—</strong></div>
             <div class="result-row"><span>HCl còn lại trong phần đã thêm</span><strong id="readout-hcl-remain">—</strong></div>
+            <div class="result-row"><span>Tốc độ sinh CO₂ hiện tại</span><strong id="readout-rate">—</strong></div>
             <div class="result-row"><span>CO₂ tối đa lý thuyết</span><strong id="readout-max-co2">—</strong></div>
             <div class="progress-wrap">
               <div class="progress-top"><span>Tiến độ phản ứng</span><strong id="readout-progress-label">0%</strong></div>
@@ -332,6 +394,59 @@
           </section>
         </div>
 
+
+        <section class="panel csv-panel">
+          <div class="chart-head">
+            <div>
+              <h2 class="section-heading">Vùng C · Dữ liệu CSV và đối chiếu thực nghiệm</h2>
+              <p class="chart-foot">Nạp số đo thật theo cặp thời gian (s) và thể tích CO₂ (mL); đồ thị hiển thị hai đường để so sánh.</p>
+            </div>
+            <span class="csv-status" id="csv-status" role="status">Chưa nạp dữ liệu thực nghiệm</span>
+          </div>
+
+          <div class="csv-condition-strip" id="csv-condition-summary">
+            Điều kiện hiện tại: CaCO₃ 0,25 g · HCl 1,0 M · 20 mL · 25 °C · 1,00 bar · hạt 2 mm
+          </div>
+
+          <div class="csv-actions">
+            <label class="small-action csv-upload">Nạp CSV thực nghiệm
+              <input id="csv-file" type="file" accept=".csv,.txt,text/csv,text/plain" />
+            </label>
+            <button class="small-action" id="csv-export-sim">Xuất CSV mô phỏng</button>
+            <button class="small-action" id="csv-export-report" disabled>Xuất CSV đối chiếu</button>
+            <button class="small-action" id="csv-clear">Xóa dữ liệu thực nghiệm</button>
+          </div>
+
+          <p class="chart-foot csv-format-note">
+            Định dạng: <strong>time_s;;;co2_ml</strong>. Hỗ trợ CSV dấu chấm phẩy (Excel Việt Nam) hoặc dấu phẩy chuẩn.
+            Tệp được đọc ngay trong trình duyệt; dữ liệu chưa được lưu lên máy chủ.
+          </p>
+
+          <div class="csv-summary">
+            <div><span>Điểm so sánh hợp lệ</span><strong id="csv-count">—</strong></div>
+            <div><span>MAE (mL)</span><strong id="csv-mae">—</strong></div>
+            <div><span>MAPE (%)</span><strong id="csv-mape">—</strong></div>
+            <div><span>Sai số lớn nhất (mL)</span><strong id="csv-max-error">—</strong></div>
+          </div>
+
+          <div class="csv-table-wrap" tabindex="0" aria-label="Bảng đối chiếu số liệu thực nghiệm và mô phỏng">
+            <table class="csv-table">
+              <thead>
+                <tr>
+                  <th>Thời gian (s)</th>
+                  <th>CO₂ thực nghiệm (mL)</th>
+                  <th>CO₂ mô phỏng (mL)</th>
+                  <th>Sai số tuyệt đối (mL)</th>
+                  <th>Sai số tương đối (%)</th>
+                </tr>
+              </thead>
+              <tbody id="csv-table-body">
+                <tr><td colspan="5" class="csv-empty">Chưa có dữ liệu thực nghiệm. Nạp một tệp CSV để bắt đầu đối chiếu.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="chart-foot" id="csv-table-note">Các mốc thực nghiệm chỉ được so sánh khi nằm trong khoảng thời gian đã mô phỏng. Không ngoại suy dữ liệu còn thiếu.</p>
+        </section>
         <div class="note-box">
           <strong>Ghi chú mô phỏng.</strong> Mô hình dùng bộ dụng cụ phản ứng và thu khí CO₂ bằng phương pháp dời nước. Các giá trị thể tích được quy đổi theo điều kiện 25 °C, 1 bar.
         </div>
@@ -348,8 +463,10 @@
     // 1. CHEMISTRY & SIMULATION STATE
     // =========================================================
     const MOLAR_MASS_CACO3 = 100.09; // g/mol
-    const MOLAR_VOL_STP_25 = 24.79;  // L/mol (25°C, 1 bar)
-    const HCL_VOL_L = 0.020;         // 20 mL in funnel
+    const GAS_CONSTANT_L_BAR = 0.08314462618; // L·bar·mol⁻¹·K⁻¹
+    const ACTIVATION_ENERGY_J = 35000;
+    const GAS_CONSTANT_J = 8.314462618;
+    const REACTION_RATE_K = 0.005;
 
     const state = {
       mode: 'apparatus', // 'apparatus' | 'molecule'
@@ -357,7 +474,12 @@
       stopcockOpen: false,
       caco3MassG: 0.25,
       hclMolarity: 1.0,
+      hclVolumeMl: 20,
+      particleDiameterMm: 2,
+      temperatureC: 25,
+      pressureBar: 1.0,
       speed: 1.0,
+      currentRateMolS: 0,
 
       // Dynamic reaction state
       hclAddedRatio: 0,     // 0..1 of 20 mL added
@@ -370,13 +492,45 @@
       limitingAgent: 'CaCO₃'
     };
 
+    function gasMolarVolumeL() {
+      return GAS_CONSTANT_L_BAR * (state.temperatureC + 273.15) / state.pressureBar;
+    }
+
+    function temperatureRateFactor() {
+      const kelvin = state.temperatureC + 273.15;
+      return Math.exp((ACTIVATION_ENERGY_J / GAS_CONSTANT_J) * (1 / 298.15 - 1 / kelvin));
+    }
+
+    function updateEnvironmentSummary() {
+      const summary = state.temperatureC + ' °C · ' + state.pressureBar.toFixed(2).replace('.', ',') + ' bar';
+      const summaryEl = document.getElementById('environment-summary');
+      const sceneEl = document.getElementById('scene-temp-pressure');
+      const conditionEl = document.getElementById('csv-condition-summary');
+      if (summaryEl) summaryEl.textContent = summary;
+      if (sceneEl) sceneEl.textContent = state.temperatureC + ' °C · ' + state.hclVolumeMl + ' mL HCl · ' + state.pressureBar.toFixed(2).replace('.', ',') + ' bar';
+      if (conditionEl) {
+        conditionEl.textContent = 'Điều kiện hiện tại: CaCO₃ ' +
+          state.caco3MassG.toFixed(2).replace('.', ',') + ' g · HCl ' +
+          state.hclMolarity.toFixed(1).replace('.', ',') + ' M · ' +
+          state.hclVolumeMl + ' mL · ' + state.temperatureC + ' °C · ' +
+          state.pressureBar.toFixed(2).replace('.', ',') + ' bar · hạt ' +
+          state.particleDiameterMm.toString().replace('.', ',') + ' mm';
+      }
+      const hclVolumeLabel = document.getElementById('val-hcl-volume');
+      const temperatureLabel = document.getElementById('val-temperature');
+      const pressureLabel = document.getElementById('val-pressure');
+      if (hclVolumeLabel) hclVolumeLabel.textContent = state.hclVolumeMl + ' mL';
+      if (temperatureLabel) temperatureLabel.textContent = state.temperatureC + ' °C';
+      if (pressureLabel) pressureLabel.textContent = state.pressureBar.toFixed(2).replace('.', ',') + ' bar';
+    }
+
     function computeStoichiometry() {
       const nCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
-      const nHCl = state.hclMolarity * HCL_VOL_L;
+      const nHCl = state.hclMolarity * (state.hclVolumeMl / 1000);
       const nCo2FromCa = nCaCO3;
       const nCo2FromHCl = nHCl / 2;
       const maxCo2Mol = Math.min(nCo2FromCa, nCo2FromHCl);
-      state.maxCo2ML = maxCo2Mol * MOLAR_VOL_STP_25 * 1000;
+      state.maxCo2ML = maxCo2Mol * gasMolarVolumeL() * 1000;
 
       if (Math.abs(nCo2FromCa - nCo2FromHCl) < 1e-5) {
         state.limitingAgent = 'Phản ứng vừa đủ';
@@ -386,6 +540,7 @@
         state.limitingAgent = 'HCl hết trước (CaCO₃ còn dư)';
       }
       document.getElementById('limiting-note').textContent = state.limitingAgent;
+      updateEnvironmentSummary();
     }
     computeStoichiometry();
 
@@ -1289,9 +1444,12 @@
       if (state.reactionDone) {
         statusDot.className = 'dot done';
         statusText.textContent = 'Phản ứng hoàn tất';
-      } else if (state.stopcockOpen) {
+      } else if (state.stopcockOpen && state.hclAddedRatio < 1) {
         statusDot.className = 'dot running';
         statusText.textContent = 'Đang nhỏ giọt HCl & thu khí CO₂...';
+      } else if (state.hclAddedRatio > 0 && state.currentRateMolS > 0) {
+        statusDot.className = 'dot running';
+        statusText.textContent = 'HCl đã thêm · phản ứng tiếp tục';
       } else {
         statusDot.className = 'dot';
         statusText.textContent = 'Khóa phễu đang đóng';
@@ -1318,7 +1476,9 @@
     function resetSimulation() {
       state.stopcockOpen = false;
       state.hclAddedRatio = 0;
+      state.reactedCaco3Mol = 0;
       state.co2VolML = 0;
+      state.currentRateMolS = 0;
       state.reactionDone = false;
       reactionElapsed = 0;
       lastChartSample = 0;
@@ -1326,6 +1486,7 @@
       computeStoichiometry();
       updateStopcockUI();
       updateReadouts();
+      renderCSVComparison();
     }
 
     btnStopcock.addEventListener('click', toggleStopcock);
@@ -1340,6 +1501,26 @@
     document.getElementById('slider-hcl').addEventListener('input', (e) => {
       state.hclMolarity = parseFloat(e.target.value);
       document.getElementById('val-hcl').textContent = state.hclMolarity.toFixed(1) + ' M';
+      resetSimulation();
+    });
+
+    document.getElementById('slider-hcl-volume').addEventListener('input', (e) => {
+      state.hclVolumeMl = parseFloat(e.target.value);
+      resetSimulation();
+    });
+
+    document.getElementById('select-particle-size').addEventListener('change', (e) => {
+      state.particleDiameterMm = parseFloat(e.target.value);
+      resetSimulation();
+    });
+
+    document.getElementById('slider-temperature').addEventListener('input', (e) => {
+      state.temperatureC = parseFloat(e.target.value);
+      resetSimulation();
+    });
+
+    document.getElementById('select-pressure').addEventListener('change', (e) => {
+      state.pressureBar = parseFloat(e.target.value);
       resetSimulation();
     });
 
@@ -1385,7 +1566,220 @@
       camCtrl.goalSpherical.set(6.2, 1.35, 0.05);
     });
 
-    function drawCo2Chart() {
+
+    // =========================================================
+    // CSV: imported experimental data vs the recorded simulation
+    // =========================================================
+    let experimentalPoints = [];
+    let csvMessage = '';
+    let csvReadToken = 0;
+
+    function liveSimulationPoints() {
+      const points = co2History.slice();
+      const last = points[points.length - 1];
+      if (!last || last.time !== reactionElapsed) {
+        points.push({ time: reactionElapsed, volume: state.co2VolML });
+      }
+      return points;
+    }
+
+    function recordedVolumeAt(points, targetTime) {
+      if (!points.length || targetTime < points[0].time || targetTime > points[points.length - 1].time) return null;
+      let low = 0;
+      let high = points.length - 1;
+      while (high - low > 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (points[middle].time <= targetTime) low = middle;
+        else high = middle;
+      }
+      const a = points[low];
+      const b = points[high];
+      if (a.time === b.time) return a.volume;
+      const ratio = (targetTime - a.time) / (b.time - a.time);
+      return a.volume + (b.volume - a.volume) * ratio;
+    }
+
+    function getComparisonRows() {
+      const simulated = liveSimulationPoints();
+      return experimentalPoints.map(point => {
+        const simulation = recordedVolumeAt(simulated, point.time);
+        const absolute = simulation === null ? null : Math.abs(simulation - point.volume);
+        const relative = absolute !== null && point.volume > 0 ? absolute / point.volume * 100 : null;
+        return {
+          time: point.time,
+          experimental: point.volume,
+          simulated: simulation,
+          absolute: absolute,
+          relative: relative !== null && Number.isFinite(relative) ? relative : null
+        };
+      });
+    }
+
+    function formatCSVNumber(value) {
+      return String(value).replace('.', ',');
+    }
+
+    function downloadCSVFile(filename, content) {
+      const url = URL.createObjectURL(new Blob(['\uFEFF', content], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function serializeSimulationCSV(excelFormat) {
+      const points = liveSimulationPoints();
+      const separator = excelFormat ? ';;;' : ',';
+      const number = value => excelFormat ? formatCSVNumber(value) : String(value);
+      const lines = ['time_s' + separator + 'co2_ml'];
+      points.forEach(point => lines.push(number(point.time) + separator + number(point.volume)));
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function exportSimulationCSV(excelFormat) {
+      const suffix = excelFormat ? '_excel_vn' : '_standard';
+      downloadCSVFile('CaCO3_HCl_mo_phong' + suffix + '.csv', serializeSimulationCSV(excelFormat));
+    }
+
+    function exportComparisonCSV() {
+      const rows = getComparisonRows();
+      const separator = ';;;';
+      const headers = ['time_s', 'co2_thuc_nghiem_ml', 'co2_mo_phong_ml', 'sai_so_tuyet_doi_ml', 'sai_so_tuong_doi_pct'];
+      const lines = [headers.join(separator)];
+      rows.forEach(row => {
+        lines.push([
+          formatCSVNumber(row.time),
+          formatCSVNumber(row.experimental),
+          row.simulated === null ? '' : formatCSVNumber(row.simulated),
+          row.absolute === null ? '' : formatCSVNumber(row.absolute),
+          row.relative === null ? '' : formatCSVNumber(row.relative)
+        ].join(separator));
+      });
+      downloadCSVFile('CaCO3_HCl_bao_cao_doi_chieu.csv', lines.join('\r\n') + '\r\n');
+    }
+
+    function parseExperimentalCSV(text) {
+      const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/).map(line => line.trim()).filter(Boolean);
+      if (!lines.length) throw new Error('Tệp CSV đang trống.');
+      if (/^sep=./i.test(lines[0])) lines.shift();
+      if (!lines.length) throw new Error('Không tìm thấy hàng tiêu đề CSV.');
+
+      const delimiter = lines[0].includes(';') ? ';' : lines[0].includes('\t') ? '\t' : ',';
+      const cells = line => line.split(delimiter).map(cell => cell.trim().replace(/^"|"$/g, '')).filter(cell => cell !== '');
+      const header = cells(lines[0]).map(cell => cell.toLowerCase());
+      if (header.length !== 2 || header[0] !== 'time_s' || !['co2_ml', 'co2_thuc_nghiem_ml'].includes(header[1])) {
+        throw new Error('Tiêu đề cần có hai cột: time_s và co2_ml (đơn vị giây, mL).');
+      }
+
+      const points = [];
+      let previousTime = -Infinity;
+      for (let i = 1; i < lines.length; i++) {
+        const row = cells(lines[i]);
+        const values = row.map(value => /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(value) ? Number(value.replace(',', '.')) : NaN);
+        if (values.length !== 2 || values.some(value => !Number.isFinite(value) || value < 0)) {
+          throw new Error('Dòng ' + (i + 1) + ': cần thời gian và thể tích là số hữu hạn, không âm.');
+        }
+        if (values[0] <= previousTime) {
+          throw new Error('Thời gian phải tăng dần và không được trùng nhau (lỗi ở dòng ' + (i + 1) + ').');
+        }
+        previousTime = values[0];
+        points.push({ time: values[0], volume: values[1] });
+        if (points.length > 20000) throw new Error('Tệp vượt quá giới hạn 20.000 điểm dữ liệu.');
+      }
+      if (!points.length) throw new Error('CSV chưa có dòng dữ liệu hợp lệ.');
+      return points;
+    }
+
+    function renderCSVComparison() {
+      const status = document.getElementById('csv-status');
+      const count = document.getElementById('csv-count');
+      const maeEl = document.getElementById('csv-mae');
+      const mapeEl = document.getElementById('csv-mape');
+      const maxEl = document.getElementById('csv-max-error');
+      const tbody = document.getElementById('csv-table-body');
+      const reportButton = document.getElementById('csv-export-report');
+      const rows = getComparisonRows();
+      let mae = 0, mape = 0, maxError = 0, comparable = 0, relativeCount = 0;
+
+      rows.forEach(row => {
+        if (row.absolute === null) return;
+        comparable++;
+        mae += (row.absolute - mae) / comparable;
+        maxError = Math.max(maxError, row.absolute);
+        if (row.relative !== null) {
+          relativeCount++;
+          mape += (row.relative - mape) / relativeCount;
+        }
+      });
+
+      if (status) status.textContent = csvMessage || (experimentalPoints.length ? 'Đã nạp ' + experimentalPoints.length + ' điểm thực nghiệm' : 'Chưa nạp dữ liệu thực nghiệm');
+      if (count) count.textContent = experimentalPoints.length ? comparable + '/' + experimentalPoints.length : '—';
+      if (maeEl) maeEl.textContent = comparable ? mae.toFixed(3).replace('.', ',') : '—';
+      if (mapeEl) mapeEl.textContent = relativeCount ? mape.toFixed(2).replace('.', ',') : '—';
+      if (maxEl) maxEl.textContent = comparable ? maxError.toFixed(3).replace('.', ',') : '—';
+      if (reportButton) reportButton.disabled = experimentalPoints.length === 0;
+
+      if (!tbody) return;
+      if (!experimentalPoints.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="csv-empty">Chưa có dữ liệu thực nghiệm. Nạp một tệp CSV để bắt đầu đối chiếu.</td></tr>';
+        document.getElementById('csv-table-note').textContent = 'Mẫu cột: time_s;;;co2_ml. Thời gian tính bằng giây, thể tích CO₂ tính bằng mL.';
+        return;
+      }
+
+      const shown = rows.slice(0, 200);
+      tbody.innerHTML = shown.map(row => {
+        const fmt = value => value === null ? '—' : value.toFixed(3).replace('.', ',');
+        const pct = row.relative === null ? '—' : row.relative.toFixed(2).replace('.', ',');
+        return '<tr>' +
+          '<td>' + fmt(row.time) + '</td>' +
+          '<td>' + fmt(row.experimental) + '</td>' +
+          '<td>' + fmt(row.simulated) + '</td>' +
+          '<td>' + fmt(row.absolute) + '</td>' +
+          '<td>' + pct + '</td>' +
+          '</tr>';
+      }).join('');
+      document.getElementById('csv-table-note').textContent =
+        'Đã so sánh ' + comparable + '/' + experimentalPoints.length +
+        ' mốc nằm trong khoảng thời gian mô phỏng. ' +
+        (experimentalPoints.length > 200 ? 'Bảng hiển thị 200 mốc đầu; xuất CSV chứa toàn bộ dữ liệu.' : 'Dấu — nghĩa là chưa có dữ liệu mô phỏng tại thời điểm đó.');
+    }
+
+    async function importExperimentalCSV(file) {
+      const token = ++csvReadToken;
+      try {
+        if (file.size > 2 * 1024 * 1024) throw new Error('Tệp CSV vượt quá 2 MB.');
+        const points = parseExperimentalCSV(await file.text());
+        if (token !== csvReadToken) return;
+        experimentalPoints = points;
+        csvMessage = 'Nạp thành công ' + points.length + ' điểm dữ liệu.';
+        renderCSVComparison();
+        drawCo2Chart();
+      } catch (error) {
+        if (token !== csvReadToken) return;
+        csvMessage = error instanceof Error ? error.message : 'Không thể đọc tệp CSV.';
+        renderCSVComparison();
+      }
+    }
+
+    document.getElementById('csv-file').addEventListener('change', event => {
+      const file = event.currentTarget.files && event.currentTarget.files[0];
+      event.currentTarget.value = '';
+      if (file) void importExperimentalCSV(file);
+    });
+    document.getElementById('csv-clear').addEventListener('click', () => {
+      csvReadToken++;
+      experimentalPoints = [];
+      csvMessage = '';
+      renderCSVComparison();
+      drawCo2Chart();
+    });
+    document.getElementById('csv-export-sim').addEventListener('click', () => exportSimulationCSV(true));
+    document.getElementById('csv-export-report').addEventListener('click', exportComparisonCSV);
+
+    function drawCo2Chart() {    function drawCo2Chart() {
       const canvas = document.getElementById('co2-chart');
       if (!canvas) return;
       const width = Math.max(220, canvas.clientWidth);
@@ -1404,8 +1798,11 @@
       const pad = { left: 48, right: 14, top: 14, bottom: 32 };
       const plotW = width - pad.left - pad.right;
       const plotH = height - pad.top - pad.bottom;
-      const maxTime = Math.max(10, co2History[co2History.length - 1].time * 1.08);
-      const maxVolume = Math.max(10, state.maxCo2ML * 1.08);
+      const latestSimTime = co2History[co2History.length - 1].time;
+      const latestRealTime = experimentalPoints.length ? experimentalPoints[experimentalPoints.length - 1].time : 0;
+      const realMaxVolume = experimentalPoints.reduce((max, point) => Math.max(max, point.volume), 0);
+      const maxTime = Math.max(10, latestSimTime * 1.08, latestRealTime * 1.08);
+      const maxVolume = Math.max(10, state.maxCo2ML * 1.08, realMaxVolume * 1.08);
       const x = value => pad.left + (value / maxTime) * plotW;
       const y = value => pad.top + plotH - (value / maxVolume) * plotH;
 
@@ -1441,17 +1838,37 @@
       const last = co2History[co2History.length - 1];
       ctx.fillStyle = '#9edff0';
       ctx.beginPath(); ctx.arc(x(last.time), y(last.volume), 3.5, 0, Math.PI * 2); ctx.fill();
+
+      if (experimentalPoints.length) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        experimentalPoints.forEach((point, index) => {
+          if (index === 0) ctx.moveTo(x(point.time), y(point.volume));
+          else ctx.lineTo(x(point.time), y(point.volume));
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f59e0b';
+        experimentalPoints.forEach(point => {
+          ctx.beginPath();
+          ctx.arc(x(point.time), y(point.volume), 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
       ctx.restore();
     }
 
     function updateReadouts() {
       const volL = state.co2VolML / 1000;
-      const mol = volL / MOLAR_VOL_STP_25;
+      const mol = state.reactedCaco3Mol;
       const pct = state.maxCo2ML > 0 ? Math.min(100, (state.co2VolML / state.maxCo2ML) * 100) : 0;
       const nCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
-      const nHClInitial = state.hclMolarity * HCL_VOL_L;
-      const caco3Remaining = Math.max(0, state.caco3MassG - mol * MOLAR_MASS_CACO3);
-      const hclRemaining = Math.max(0, nHClInitial * state.hclAddedRatio - 2 * mol);
+      const nHClInitial = state.hclMolarity * (state.hclVolumeMl / 1000);
+      const nHClAdded = nHClInitial * state.hclAddedRatio;
+      const caco3Remaining = Math.max(0, state.caco3MassG - state.reactedCaco3Mol * MOLAR_MASS_CACO3);
+      const hclRemaining = Math.max(0, nHClAdded - 2 * state.reactedCaco3Mol);
 
       document.getElementById('readout-vol-ml').textContent = state.co2VolML.toFixed(1) + ' mL';
       document.getElementById('readout-vol-l').textContent = volL.toFixed(4) + ' L';
@@ -1465,7 +1882,9 @@
       document.getElementById('readout-ca-remain').textContent = caco3Remaining.toFixed(3) + ' g';
       document.getElementById('readout-hcl-start').textContent = nHClInitial.toFixed(4) + ' mol';
       document.getElementById('readout-hcl-remain').textContent = hclRemaining.toFixed(4) + ' mol';
+      document.getElementById('readout-rate').textContent = (state.currentRateMolS * gasMolarVolumeL() * 1000).toFixed(3) + ' mL/s';
       document.getElementById('limiting-note').textContent = state.limitingAgent;
+      updateEnvironmentSummary();
       drawCo2Chart();
     }
 
@@ -1493,31 +1912,59 @@
       const targetRot = state.stopcockOpen ? Math.PI / 2 : 0;
       stopcockPivot.rotation.z += (targetRot - stopcockPivot.rotation.z) * 0.18;
 
-      // Reaction progression
-      const isDripping = state.stopcockOpen && state.hclAddedRatio < 1;
+      // Reaction progression: HCl enters through the existing stopcock, then
+      // reacts according to the CaCO3 kinetic model used in KHKT-lab-3d.
+      const simDt = dt * state.speed;
+      const isDripping = state.stopcockOpen && state.hclAddedRatio < 1 && !state.reactionDone;
       if (isDripping) {
-        reactionElapsed += dt * state.speed;
-        state.hclAddedRatio = Math.min(1, state.hclAddedRatio + dt * 0.09 * state.speed);
-        // Compute current CO2 based on HCl added so far
-        const nCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
-        const nHClAdded = state.hclMolarity * HCL_VOL_L * state.hclAddedRatio;
-        const currentCo2Mol = Math.min(nCaCO3, nHClAdded / 2);
-        state.co2VolML = currentCo2Mol * MOLAR_VOL_STP_25 * 1000;
-        if (reactionElapsed - lastChartSample >= 0.1 || state.hclAddedRatio >= 1) {
-          co2History.push({ time: reactionElapsed, volume: state.co2VolML });
+        state.hclAddedRatio = Math.min(1, state.hclAddedRatio + simDt * 0.09);
+      }
+
+      const hasStarted = state.hclAddedRatio > 0 && !state.reactionDone;
+      if (hasStarted) {
+        reactionElapsed += simDt;
+        const initialCaCO3 = state.caco3MassG / MOLAR_MASS_CACO3;
+        const initialHCl = state.hclMolarity * (state.hclVolumeMl / 1000);
+        const hclAddedMol = initialHCl * state.hclAddedRatio;
+        const freeHCl = Math.max(0, hclAddedMol - 2 * state.reactedCaco3Mol);
+        const dispensedVolumeL = Math.max(1e-9, (state.hclVolumeMl / 1000) * state.hclAddedRatio);
+        const currentAcidConcentration = freeHCl / dispensedVolumeL;
+        const remainingSolidFraction = Math.max(0, 1 - state.reactedCaco3Mol / Math.max(initialCaCO3, 1e-12));
+        const areaFactor = 2 / state.particleDiameterMm;
+        const rate = REACTION_RATE_K * (state.caco3MassG / 2) * areaFactor *
+          currentAcidConcentration * Math.pow(remainingSolidFraction, 2 / 3) * temperatureRateFactor();
+        const limitingExtent = Math.min(initialCaCO3, initialHCl / 2);
+        const targetExtent = limitingExtent * 0.995;
+        const availableExtent = Math.min(initialCaCO3, hclAddedMol / 2);
+        const reactionRoom = Math.max(0, Math.min(targetExtent, availableExtent) - state.reactedCaco3Mol);
+        const delta = Math.min(Math.max(0, rate) * simDt, reactionRoom);
+
+        state.currentRateMolS = rate;
+        state.reactedCaco3Mol += delta;
+        state.co2VolML = state.reactedCaco3Mol * gasMolarVolumeL() * 1000;
+
+        if (reactionElapsed - lastChartSample >= 0.1) {
+          const last = co2History[co2History.length - 1];
+          if (!last || last.time !== reactionElapsed) co2History.push({ time: reactionElapsed, volume: state.co2VolML });
           lastChartSample = reactionElapsed;
+          if (experimentalPoints.length) renderCSVComparison();
         }
 
-        if (state.hclAddedRatio >= 1 || state.co2VolML >= state.maxCo2ML - 0.05) {
-          if (state.hclAddedRatio >= 1) {
-            state.reactionDone = true;
-            updateStopcockUI();
-          }
+        if (state.reactedCaco3Mol >= targetExtent - 1e-12) {
+          state.reactionDone = true;
+          state.stopcockOpen = false;
+          state.currentRateMolS = 0;
+          updateStopcockUI();
+          const last = co2History[co2History.length - 1];
+          if (!last || last.time !== reactionElapsed) co2History.push({ time: reactionElapsed, volume: state.co2VolML });
+          renderCSVComparison();
         }
+      } else {
+        state.currentRateMolS = 0;
       }
 
       const progressRatio = state.maxCo2ML > 0 ? Math.min(1, state.co2VolML / state.maxCo2ML) : 0;
-      const isReactingNow = isDripping && state.co2VolML < state.maxCo2ML - 0.02;
+      const isReactingNow = hasStarted && state.currentRateMolS > 1e-12;
 
       // Update funnel liquid level
       const remFunnel = Math.max(0.05, 1 - state.hclAddedRatio);
@@ -1558,7 +2005,7 @@
 
       // Shrink CaCO3 pile & granules based on initial mass & reacted fraction
       const nCaCO3Total = state.caco3MassG / MOLAR_MASS_CACO3;
-      const nReacted = (state.co2VolML / 1000) / MOLAR_VOL_STP_25;
+      const nReacted = state.reactedCaco3Mol;
       const caRemain = Math.max(0.03, 1 - nReacted / Math.max(nCaCO3Total, 1e-6));
       const massScale = 0.85 + (state.caco3MassG / 0.40) * 0.16;
       const sXZ = massScale * (0.45 + 0.55 * Math.cbrt(caRemain));
@@ -1656,6 +2103,8 @@
 
     setCameraPreset('overview');
     updateStopcockUI();
+    updateEnvironmentSummary();
+    renderCSVComparison();
     animate();
   </script>
 </body>
