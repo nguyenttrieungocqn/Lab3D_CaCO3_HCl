@@ -229,7 +229,7 @@
     .equation .label{width:100%;color:#0f766e;font-weight:700;letter-spacing:.02em;margin:0}.equation strong{color:#172235;font-size:20px}.equation .arrow{color:#0d9488}
     .layout{grid-template-columns:minmax(300px,350px) minmax(0,1fr);gap:16px;align-items:stretch}
     .panel{color:#172235;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 3px rgba(15,23,42,.10)}
-    .controls{padding:20px;align-self:stretch;overflow:visible}.section-heading{color:#172235;font-size:17px;margin-bottom:16px}.section-heading small{color:#64748b}
+    .controls{padding:20px;align-self:start;overflow:visible}.section-heading{color:#172235;font-size:17px;margin-bottom:16px}.section-heading small{color:#64748b}
     .control{margin-bottom:17px}.control-head{color:#334155;font-size:14px}output,.value{color:#0f766e}input[type=range]{accent-color:#0d9488}
     select{color:#172235;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px}
     .fixed-note{color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:13px;padding:10px 12px}.fixed-note strong{color:#0f766e}
@@ -238,10 +238,10 @@
     .hint{color:#64748b;font-size:12px;line-height:1.55}.speed-row{color:#475569;margin:17px 0 12px}.speed-btn{color:#334155;background:#fff;border:1px solid #e2e8f0}.speed-btn.active{color:#0f766e;background:#ccfbf1;border-color:#99f6e4}
     .mode-btn{color:#334155;border-color:#e2e8f0}.mode-btn.active{background:#ccfbf1;color:#0f766e}.btn-row{gap:8px}.btn{white-space:normal}
     .advanced-controls{margin:8px 0 14px;padding:11px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}.advanced-controls summary{cursor:pointer;color:#334155;font-size:13px;font-weight:700}.advanced-controls[open] summary{margin-bottom:14px}.advanced-controls .control{margin-bottom:14px}
-    .workspace{min-width:0;display:flex;flex-direction:column;gap:16px}.visual-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;overflow:hidden}
+    .workspace{min-width:0;display:flex;flex-direction:column;gap:16px}.visual-card{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;overflow:hidden}
     .visual-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.visual-card-title{margin:0;color:#172235;font-size:18px;font-weight:800}
-    .visual-card-head .visual-sub{margin-top:3px;color:#64748b;font-size:12px;line-height:1.45}.visual-panel{flex:1 1 auto;width:100%;min-width:0;min-height:380px;height:auto;padding:0;border:0;border-radius:14px;background:radial-gradient(ellipse at center,#10273b,#091523);overflow:hidden;box-shadow:none}
-    #canvas-container{width:100%;height:100%;min-height:360px}#labels-layer{overflow:hidden}
+    .visual-card-head .visual-sub{margin-top:3px;color:#64748b;font-size:12px;line-height:1.45}.visual-panel{position:relative;flex:1 1 0;width:100%;min-width:0;min-height:280px;height:auto;padding:0;border:0;border-radius:14px;background:radial-gradient(ellipse at center,#10273b,#091523);overflow:hidden;box-shadow:none}
+    #canvas-container{position:relative;width:100%;height:100%;min-height:0}#canvas-container>canvas{position:absolute;inset:0;display:block;width:100%;height:100%}#labels-layer{overflow:hidden}
     .live-state{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid #e2e8f0;border-radius:20px;color:#334155;background:#f8fafc;font-size:12px}
     .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}.metric{min-width:0;padding:16px 18px;overflow:hidden}.metric-label{color:#64748b;font-size:12px;line-height:1.4}
     .metric-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:7px 0 0;color:#172235;font-size:25px;line-height:1.2}.metric-value>span{overflow-wrap:anywhere}.metric-unit{color:#172235;font-size:15px}
@@ -533,7 +533,9 @@
       isPanning: false,
       prevX: 0,
       prevY: 0,
-      pinchDist: 0
+      pinchDist: 0,
+      activePreset: 'overview',
+      fitRadius: 8.4
     };
 
     const CAM_PRESETS = {
@@ -543,10 +545,40 @@
       cylinder: { target: [2.25, 0.95, 0], radius: 3.5, phi: 1.18, theta: 0.48 }
     };
 
+    function getObjectFit(object, padding = 1.22) {
+      const bounds = new THREE.Box3().setFromObject(object);
+      if (bounds.isEmpty()) return { center: new THREE.Vector3(0, 2, 0), radius: 10 };
+      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+      const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+      const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(camera.aspect, 0.35));
+      const limitingHalfFov = Math.min(verticalFov, horizontalFov) / 2;
+      const radius = sphere.radius / Math.max(0.12, Math.sin(limitingHalfFov)) * padding;
+      return { center: sphere.center, radius: Math.max(4, radius) };
+    }
+
+    function fitOverviewCamera() {
+      const fit = getObjectFit(apparatusGroup, 1.24);
+      camCtrl.fitRadius = fit.radius;
+      camCtrl.goalTarget.copy(fit.center);
+      camCtrl.goalSpherical.set(fit.radius, 1.22, 0.32);
+    }
+
+    function fitMoleculeCamera() {
+      const fit = getObjectFit(moleculeGroup, 1.30);
+      camCtrl.fitRadius = fit.radius;
+      camCtrl.goalTarget.copy(fit.center);
+      camCtrl.goalSpherical.set(fit.radius, 1.35, 0.05);
+    }
+
     function setCameraPreset(name) {
       const p = CAM_PRESETS[name] || CAM_PRESETS.overview;
-      camCtrl.goalTarget.set(p.target[0], p.target[1], p.target[2]);
-      camCtrl.goalSpherical.set(p.radius, p.phi, p.theta);
+      camCtrl.activePreset = name;
+      if (name === 'overview') {
+        fitOverviewCamera();
+      } else {
+        camCtrl.goalTarget.set(p.target[0], p.target[1], p.target[2]);
+        camCtrl.goalSpherical.set(p.radius, p.phi, p.theta);
+      }
       document.querySelectorAll('.cam-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.cam === name);
       });
@@ -607,7 +639,7 @@
 
     renderer.domElement.addEventListener('wheel', (e) => {
       e.preventDefault();
-      camCtrl.goalSpherical.radius = Math.max(2.0, Math.min(13.0, camCtrl.goalSpherical.radius + e.deltaY * 0.004));
+      camCtrl.goalSpherical.radius = Math.max(2.5, Math.min(24.0, camCtrl.goalSpherical.radius + e.deltaY * 0.004));
     }, { passive: false });
 
     // =========================================================
@@ -1505,8 +1537,8 @@
       camBar.classList.add('hidden');
       btnMol.className = 'mode-btn active';
       btnApp.className = 'mode-btn';
-      camCtrl.goalTarget.set(0, 1.5, 0);
-      camCtrl.goalSpherical.set(6.2, 1.35, 0.05);
+      camCtrl.activePreset = 'molecule';
+      fitMoleculeCamera();
     });
 
 
@@ -2071,26 +2103,38 @@
       renderer.render(scene, camera);
     }
 
-    // Match the outer 3D card to the controls panel. The Three.js scene itself is preserved.
+    // Match the 3D card to the controls card, not to the full dashboard height.
     const controlsPanel = document.querySelector('.controls');
     const visualCard = document.getElementById('visual-card');
     const visualPanel = document.getElementById('canvas-container');
+    let resizeFrame = 0;
     function syncPanelHeights() {
-      if (window.matchMedia('(max-width: 760px)').matches) {
-        visualCard.style.height = 'auto'; visualPanel.style.height = '400px';
-      } else {
-        const ch = controlsPanel.getBoundingClientRect().height;
-        if (ch > 0) visualCard.style.height = Math.max(440,Math.round(ch)) + 'px';
-        visualPanel.style.height = 'auto';
-      }
-      const w=visualPanel.clientWidth,h=visualPanel.clientHeight;
-      if(w>0&&h>0){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (window.matchMedia('(max-width: 760px)').matches) {
+          visualCard.style.height = 'auto';
+          visualPanel.style.height = '400px';
+        } else {
+          const controlsHeight = Math.round(controlsPanel.getBoundingClientRect().height);
+          if (controlsHeight > 0) visualCard.style.height = controlsHeight + 'px';
+          visualPanel.style.height = 'auto';
+        }
+
+        const width = visualPanel.clientWidth;
+        const height = visualPanel.clientHeight;
+        if (!width || !height) return;
+
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+
+        if (state.mode === 'molecule') fitMoleculeCamera();
+        else if (camCtrl.activePreset === 'overview') fitOverviewCamera();
+      });
     }
     const controlsResizeObserver = new ResizeObserver(syncPanelHeights);
     controlsResizeObserver.observe(controlsPanel);
-    const visualResizeObserver = new ResizeObserver(syncPanelHeights);
-    visualResizeObserver.observe(visualPanel);
-    window.addEventListener('resize',syncPanelHeights);
+    window.addEventListener('resize', syncPanelHeights);
     syncPanelHeights();
 
     setCameraPreset('overview');
