@@ -225,8 +225,8 @@
     /* KHKT reference-inspired light dashboard; keep the existing 3D apparatus renderer. */
     :root{color-scheme:light;color:#172235;background:#f1f5f9;--muted:#64748b;--line:#e2e8f0;--cyan:#0d9488}
     body{color:#172235;background:#f1f5f9}.app{max-width:1500px;padding:18px 20px 24px}.topbar{display:none}
-    .equation{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:18px 22px;margin-bottom:16px;background:#effdfa;border:1px solid #ccfbf1;color:#172235}
-    .equation .label{color:#0f766e;font-weight:700;letter-spacing:.02em}.equation strong{color:#172235;font-size:20px}.equation .arrow{color:#0d9488}
+    .equation{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:7px;padding:18px 22px;margin-bottom:16px;background:#effdfa;border:1px solid #ccfbf1;color:#172235}
+    .equation .label{width:100%;color:#0f766e;font-weight:700;letter-spacing:.02em;margin:0}.equation strong{color:#172235;font-size:20px}.equation .arrow{color:#0d9488}
     .layout{grid-template-columns:minmax(300px,350px) minmax(0,1fr);gap:16px;align-items:stretch}
     .panel{color:#172235;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 3px rgba(15,23,42,.10)}
     .controls{padding:20px;align-self:stretch;overflow:visible}.section-heading{color:#172235;font-size:17px;margin-bottom:16px}.section-heading small{color:#64748b}
@@ -412,7 +412,7 @@
       initialRateMLPerS: null,
 
       // Dynamic reaction state
-      hclAddedRatio: 0,     // 0..1 of 20 mL added
+      hclAddedRatio: 0,     // 0..1 of the configured HCl volume added
       reactedCaco3Mol: 0,   // mol reacted so far
       co2VolML: 0,          // mL collected in cylinder
       reactionDone: false,
