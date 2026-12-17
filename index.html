@@ -305,7 +305,7 @@
         <div class="btn-row"><button class="btn secondary" id="btn-reset">↺ Làm mới</button><button class="btn secondary" id="btn-toggle-labels">Nhãn 3D</button></div>
         <div class="speed-row"><span>Chế độ hiển thị</span><div class="speed-buttons"><button class="mode-btn active" id="btn-mode-apparatus">Bộ thí nghiệm</button><button class="mode-btn" id="btn-mode-molecule">Phân tử</button></div></div>
         <p class="hint">Mở khóa phễu để bắt đầu nhỏ HCl. Có thể xoay mô hình, phóng to và chọn góc nhìn của từng bộ phận.</p>
-      </aside>      </aside>
+      </aside>
 
       <section class="workspace">
         <div class="panel visual-card" id="visual-card">
@@ -1779,9 +1779,9 @@
         ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(width - pad.right, gy); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + plotH); ctx.stroke();
         ctx.textAlign = 'right';
-        ctx.fillText((maxVolume * (1 - i / 4)).toFixed(0), pad.left - 8, gy + 3);
+        ctx.fillText((maxVolume * (1 - i / 4)).toFixed(0).replace('.', ','), pad.left - 8, gy + 3);
         ctx.textAlign = 'center';
-        ctx.fillText((maxTime * i / 4).toFixed(1), gx, height - 12);
+        ctx.fillText((maxTime * i / 4).toFixed(1).replace('.', ','), gx, height - 12);
       }
       ctx.textAlign = 'left';
       ctx.fillText('CO₂ · mL', 7, 11);
@@ -1832,27 +1832,32 @@
       const nHClAdded = nHClInitial * state.hclAddedRatio;
       const caco3Remaining = Math.max(0, state.caco3MassG - state.reactedCaco3Mol * MOLAR_MASS_CACO3);
       const hclRemaining = Math.max(0, nHClAdded - 2 * state.reactedCaco3Mol);
+      const dispensedVolumeL = (state.hclVolumeMl / 1000) * state.hclAddedRatio;
+      const currentHclConcentration = state.hclAddedRatio > 0
+        ? hclRemaining / Math.max(dispensedVolumeL, 1e-9)
+        : state.hclMolarity;
+      const vi = (value, digits) => Number(value).toFixed(digits).replace('.', ',');
 
-      document.getElementById('readout-vol-ml').textContent = state.co2VolML.toFixed(1) + ' mL';
-      document.getElementById('readout-vol-l').textContent = volL.toFixed(4) + ' L';
-      document.getElementById('readout-mol-co2').textContent = mol.toFixed(4);
-      document.getElementById('readout-mol-co2-display').textContent = mol.toFixed(4) + ' mol';
-      document.getElementById('readout-vol-l-display').textContent = volL.toFixed(4) + ' L';
-      document.getElementById('readout-ca-remain-card').textContent = caco3Remaining.toFixed(2).replace('.', ',');
-      document.getElementById('readout-hcl-current').textContent = 'HCl: ' + state.hclMolarity.toFixed(3).replace('.', ',') + ' M';
-      document.getElementById('readout-initial-rate').textContent = state.initialRateMLPerS === null ? '—' : state.initialRateMLPerS.toFixed(2).replace('.', ',');
+      document.getElementById('readout-vol-ml').textContent = vi(state.co2VolML, 1) + ' mL';
+      document.getElementById('readout-vol-l').textContent = vi(volL, 4) + ' L';
+      document.getElementById('readout-mol-co2').textContent = vi(mol, 4);
+      document.getElementById('readout-mol-co2-display').textContent = vi(mol, 4) + ' mol';
+      document.getElementById('readout-vol-l-display').textContent = vi(volL, 4) + ' L';
+      document.getElementById('readout-ca-remain-card').textContent = vi(caco3Remaining, 2);
+      document.getElementById('readout-hcl-current').textContent = 'HCl: ' + vi(currentHclConcentration, 3) + ' M';
+      document.getElementById('readout-initial-rate').textContent = state.initialRateMLPerS === null ? '—' : vi(state.initialRateMLPerS, 2);
       document.getElementById('readout-initial-rate-note').textContent = state.initialRateMLPerS === null ? 'Đang chờ dữ liệu giây đầu' : 'Ước tính từ giây đầu của mô phỏng';
-      document.getElementById('readout-max-co2-card').textContent = state.maxCo2ML.toFixed(1).replace('.', ',') + ' mL';
+      document.getElementById('readout-max-co2-card').textContent = vi(state.maxCo2ML, 1) + ' mL';
       document.getElementById('readout-progress').textContent = Math.round(pct);
       document.getElementById('readout-progress-label').textContent = Math.round(pct) + '%';
       document.getElementById('progress-bar').style.width = pct.toFixed(1) + '%';
-      document.getElementById('readout-time').textContent = reactionElapsed.toFixed(1) + ' s';
-      document.getElementById('readout-max-co2').textContent = state.maxCo2ML.toFixed(1) + ' mL';
-      document.getElementById('readout-ca-start').textContent = nCaCO3.toFixed(5) + ' mol';
-      document.getElementById('readout-ca-remain').textContent = caco3Remaining.toFixed(3) + ' g';
-      document.getElementById('readout-hcl-start').textContent = nHClInitial.toFixed(4) + ' mol';
-      document.getElementById('readout-hcl-remain').textContent = hclRemaining.toFixed(4) + ' mol';
-      document.getElementById('readout-rate').textContent = (state.currentRateMolS * gasMolarVolumeL() * 1000).toFixed(3) + ' mL/s';
+      document.getElementById('readout-time').textContent = vi(reactionElapsed, 1) + ' s';
+      document.getElementById('readout-max-co2').textContent = vi(state.maxCo2ML, 1) + ' mL';
+      document.getElementById('readout-ca-start').textContent = vi(nCaCO3, 5) + ' mol';
+      document.getElementById('readout-ca-remain').textContent = vi(caco3Remaining, 3) + ' g';
+      document.getElementById('readout-hcl-start').textContent = vi(nHClInitial, 4) + ' mol';
+      document.getElementById('readout-hcl-remain').textContent = vi(hclRemaining, 4) + ' mol';
+      document.getElementById('readout-rate').textContent = vi(state.currentRateMolS * gasMolarVolumeL() * 1000, 3) + ' mL/s';
       document.getElementById('limiting-note').textContent = state.limitingAgent;
       updateEnvironmentSummary();
       renderSimulationData();
