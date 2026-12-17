@@ -545,29 +545,28 @@
       cylinder: { target: [2.25, 0.95, 0], radius: 3.5, phi: 1.18, theta: 0.48 }
     };
 
-    function getObjectFit(object, padding = 1.22) {
-      const bounds = new THREE.Box3().setFromObject(object);
-      if (bounds.isEmpty()) return { center: new THREE.Vector3(0, 2, 0), radius: 10 };
-      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-      const verticalFov = THREE.MathUtils.degToRad(camera.fov);
-      const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(camera.aspect, 0.35));
-      const limitingHalfFov = Math.min(verticalFov, horizontalFov) / 2;
-      const radius = sphere.radius / Math.max(0.12, Math.sin(limitingHalfFov)) * padding;
-      return { center: sphere.center, radius: Math.max(4, radius) };
+    // Use the proven composition distances for this apparatus.
+    // Do not fit against apparatusGroup's full bounds: it includes the large lab bench,
+    // which makes the calculated radius too large and shrinks the actual equipment
+    // until it appears to disappear.
+    function responsiveCameraRadius(baseRadius) {
+      const aspect = Math.max(camera.aspect || 1, 0.65);
+      const narrowFrameScale = Math.min(1.9, Math.max(1, 1.65 / aspect));
+      return baseRadius * narrowFrameScale;
     }
 
     function fitOverviewCamera() {
-      const fit = getObjectFit(apparatusGroup, 1.24);
-      camCtrl.fitRadius = fit.radius;
-      camCtrl.goalTarget.copy(fit.center);
-      camCtrl.goalSpherical.set(fit.radius, 1.22, 0.32);
+      const radius = responsiveCameraRadius(8.4);
+      camCtrl.fitRadius = radius;
+      camCtrl.goalTarget.set(0.45, 2.05, 0);
+      camCtrl.goalSpherical.set(radius, 1.22, 0.32);
     }
 
     function fitMoleculeCamera() {
-      const fit = getObjectFit(moleculeGroup, 1.30);
-      camCtrl.fitRadius = fit.radius;
-      camCtrl.goalTarget.copy(fit.center);
-      camCtrl.goalSpherical.set(fit.radius, 1.35, 0.05);
+      const radius = responsiveCameraRadius(6.2);
+      camCtrl.fitRadius = radius;
+      camCtrl.goalTarget.set(0, 1.5, 0);
+      camCtrl.goalSpherical.set(radius, 1.35, 0.05);
     }
 
     function setCameraPreset(name) {
